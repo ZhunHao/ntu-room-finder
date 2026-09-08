@@ -5,7 +5,7 @@ Status: Approved for implementation planning
 
 ## 1. Summary
 
-NTU Room Finder is a public, mobile-first web application that identifies general teaching rooms with no class scheduled during a requested interval. It derives this status from NTU's published class schedule and academic calendar. It does not claim that a room is open, bookable, accessible, or otherwise available.
+NTU Room Finder is a public, device-agnostic web application that identifies general teaching rooms with no class scheduled during a requested interval. It derives this status from NTU's published class schedule and academic calendar. It does not claim that a room is open, bookable, accessible, or otherwise available.
 
 The application serves the current 13-week main semester only. It supports ordinary Monday-to-Saturday teaching days. Recess, revision, examination periods, holidays, calendar exceptions, Sundays, Special Terms, past semesters, and future semesters are permanently outside timetable-coverage scope.
 
@@ -226,7 +226,16 @@ Invalid syntax, out-of-range values, a non-ten-minute planner input, or a cross-
 
 ## 13. Frontend experience
 
-### 13.1 Finder
+### 13.1 Adaptive layout and finder
+
+The interface adapts to available container width and input capabilities rather than detecting a device category or prioritizing one device class. Phones, tablets, laptops, and desktop displays provide the same finder, planner, directory, venue details, filters, timetable data, and error information.
+
+- Containers below 720 CSS pixels use one stacked column and compact persistent navigation.
+- Containers from 720 through 1099 CSS pixels use top navigation, an inline search/filter panel, and a centred readable results column.
+- Containers at or above 1100 CSS pixels use a persistent controls column and a wider results region; selecting a venue opens its details in an adjacent panel without discarding the result list.
+- Opening the same URL at any width preserves the selected mode, query, filters, teaching date, and venue.
+- No action depends on hover, a touchscreen, geolocation, or a fine pointer. Keyboard, pointer, and touch input are first-class.
+- Layout is driven by responsive CSS and container queries, not browser user-agent detection.
 
 The landing screen displays the current Singapore date, time, teaching week, source timestamp, and persistent timetable/access disclaimer. A two-state control switches between “right now” and “plan ahead.”
 
@@ -270,9 +279,9 @@ The approved direction is an original monochrome hand-drawn interface influenced
 - No other UI element uses these colours. Status is always communicated by words and shape, never colour alone.
 - Decorative doodles are hidden from assistive technology and never cover controls or data.
 - Headings and empty-state microcopy may be whimsical and locally conversational. Timetable status, source, access, validation, and error language remains precise.
-- Touch targets meet a 44-by-44 CSS-pixel minimum, focus states are visible in monochrome, and motion respects `prefers-reduced-motion`.
+- Interactive targets meet a 44-by-44 CSS-pixel minimum across all layouts. Focus states are visible in monochrome, all actions work without hover, and motion respects `prefers-reduced-motion`.
 
-The approved wireframes are retained locally under `.superpowers/brainstorm/` and intentionally excluded from version control.
+The approved monochrome wireframe is the visual-language reference and the narrow-container layout example, not a mobile-first product constraint. Medium and wide layouts retain the same typography, monochrome controls, irregular borders, coloured characters, status wording, and information hierarchy while applying the adaptive layout rules above. Wireframes are retained locally under `.superpowers/brainstorm/` and intentionally excluded from version control.
 
 ## 15. Reliability and observability
 
@@ -328,11 +337,12 @@ The GitHub Actions summary reports term discovery, fetch and retry counts, parse
 
 ### Frontend tests
 
-- Now and plan-ahead flows at mobile and desktop breakpoints.
+- Now and plan-ahead flows across narrow, medium, and wide containers without device-specific feature differences.
+- Touch, mouse, trackpad, and keyboard interaction; coarse and fine pointers; zoom and text reflow.
 - Results-only behavior and both default sort modes.
 - Location granted, denied, unavailable, and timeout behavior with no network transmission of coordinates.
 - Every unavailable, error, and empty state.
-- Keyboard navigation, screen-reader labels, visible focus, minimum touch targets, monochrome status comprehension, and reduced motion.
+- Keyboard navigation, screen-reader labels, visible focus, accessible pointer targets, monochrome status comprehension, and reduced motion.
 
 ### Live-source smoke test
 
@@ -359,4 +369,4 @@ The first release is complete when:
 - no unsupported date, stale dataset, crawl failure, parse failure, or alias ambiguity can produce a “No class scheduled” result;
 - location sorting functions locally and denial does not impair the finder;
 - all approved finder, planner, directory, venue-detail, status, and failure flows pass their automated tests; and
-- the production UI matches the approved monochrome doodle direction while keeping factual timetable language clear.
+- the production UI is device agnostic, preserves feature parity across supported viewport sizes and input methods, and matches the approved monochrome doodle direction while keeping factual timetable language clear.
