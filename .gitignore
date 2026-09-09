@@ -1,6 +1,7 @@
 .DS_Store
 .dev.vars
 .superpowers/
+.worktrees/
 __pycache__/
 *.py[cod]
 node_modules/
