@@ -1,1 +1,249 @@
 timetable_venue,venue_id,status,notes
+"""LT1A""",poi_85cb50ef5e8e1e04,confirmed,Lecture Theatre 1A (LT1A-01-01)
+"""LT27""",poi_ceb5c03751155309,confirmed,South Spine Lecture Theatre 27 (SS4-B2-31)
+"""LT29""",poi_b643a540434e151f,confirmed,South Spine Lecture Theatre 29 (SS2-B1-16)
+"""LT2A""",poi_5c35325c1c9dc711,confirmed,Lecture Theatre 2A (LT2A-01-01)
+//ABS-SR11,poi_01863c402d6f1d75,confirmed,Gaia Seminar Room 11 (ABS-02-SR11)
+//ABS-SR4,poi_36484d8832568e89,confirmed,Gaia Seminar Room 4 (ABS-02-SR4)
+//ABS-SR5,poi_f4fecbb743db2509,confirmed,Gaia Seminar Room 5 (ABS-02-SR5)
+//ABS-SR7,poi_a879a17b3bcb5bad,confirmed,Gaia Seminar Room 7 (ABS-02-SR7)
+//ABS-SR8,poi_fec9fdea275ca53e,confirmed,Gaia Seminar Room 8 (ABS-02-SR8)
+//S3-SR2,poi_38091339f7bac5cd,confirmed,S3 NBS Seminar Room 2 (S3-B3B-37)
+//S3-SR3,poi_fdce0b595a18322e,confirmed,S3 NBS Seminar Room 3 (S3-B3B-38)
+//S3-SR5,poi_f8a9a2b771636ec3,confirmed,S3 NBS Seminar Room 5 (S3-B3B-41)
+//S3-SR6,poi_25fdc671efb07a02,confirmed,S3 NBS Seminar Room 6 (S3-B3B-42)
+//S3-SR7,poi_884912be55ffdc21,confirmed,S3 NBS Seminar Room 7 (S3-B4C-08)
+//S4-SR10,poi_7924b075b32092c9,confirmed,S4 NBS Seminar Room 10 (S4-B2B-21)
+//S4-SR17,poi_7de795b88536b35c,confirmed,S4 NBS Seminar Room 17 (S4-B2C-42)
+ABS LT10,poi_44f543f1b048c1fe,confirmed,Gaia Lecture Theatre 10 (ABS-03-LT10)
+ABS LT6,poi_de2fbd5ed232106e,confirmed,Gaia Lecture Theatre 6 (ABS-02-LT6)
+ABS-SR10,poi_1789f34fda1cfbe4,confirmed,Gaia Seminar Room 10 (ABS-02-SR10)
+ABS-SR11,poi_01863c402d6f1d75,confirmed,Gaia Seminar Room 11 (ABS-02-SR11)
+ABS-SR12,poi_59f3b8d96fa5f9a9,confirmed,Gaia Seminar Room 12 (ABS-02-SR12)
+ABS-SR13,poi_5bf3b6248615b59a,confirmed,Gaia Seminar Room 13 (ABS-02-SR13)
+ABS-SR14,poi_46263e587867511c,confirmed,Gaia Seminar Room 14 (ABS-03-SR14)
+ABS-SR4,poi_36484d8832568e89,confirmed,Gaia Seminar Room 4 (ABS-02-SR4)
+ABS-SR5,poi_f4fecbb743db2509,confirmed,Gaia Seminar Room 5 (ABS-02-SR5)
+ABS-SR6,poi_44c52824f10e2f7d,confirmed,Gaia Seminar Room 6 (ABS-02-SR6)
+ABS-SR7,poi_a879a17b3bcb5bad,confirmed,Gaia Seminar Room 7 (ABS-02-SR7)
+ABS-SR8,poi_fec9fdea275ca53e,confirmed,Gaia Seminar Room 8 (ABS-02-SR8)
+BIE-TR+1,poi_ea8c2d144d9db959,confirmed,SCBE BIE Tutorial Room + 1 (N1.3-B4M-02)
+CBE-LT,poi_7d715f8a466f0855,confirmed,CBE Lecture Theatre (N1.2-B2-01)
+CS-TR+7,poi_acc681d00fca09b1,confirmed,WKWSCI Tutorial Room + 7 (CS-02-18)
+CS-TR+8,poi_223be05a365b5731,confirmed,WKWSCI Tutorial Room + 8
+CS-TR+9,poi_2419f9135a8a2398,confirmed,WKWSCI Tutorial Room + 9 (CS-03-31)
+L K C-LT,poi_05ca39611d74cd88,confirmed,Lee Kong Chian LT spaced (SS3-B2-10)
+LF-LT,poi_d71f2a2a11028861,confirmed,Lee Foundation LT (CS-01-19)
+LHN-LT,poi_eb89c9d8956d0f85,confirmed,The Arc Lecture Theatre (LHN-B1-15)
+LHN-TR+01,poi_b9d23f1d692727d3,confirmed,The Arc Tutorial Room + 1 (LHN-B2-01)
+LHN-TR+02,poi_081e67f78469c88e,confirmed,The Arc Tutorial Room + 2 (LHN-B2-02)
+LHN-TR+03,poi_87d3cef843877c6e,confirmed,The Arc Tutorial Room + 3 (LHN-B2-03)
+LHN-TR+04,poi_218609ea85f2af86,confirmed,The Arc Tutorial Room + 4 (LHN-B2-04)
+LHN-TR+05,poi_31b93a9014d9e228,confirmed,The Arc Tutorial Room + 5 (LHN-B2-05)
+LHN-TR+06,poi_0e4b63b34fc14d22,confirmed,The Arc Tutorial Room + 6 (LHN-B2-06)
+LHN-TR+07,poi_fd3794150ceab950,confirmed,The Arc Tutorial Room + 7 (LHN-B2-07)
+LHN-TR+08,poi_a556b95ef93f7b53,confirmed,The Arc Tutorial Room + 8 (LHN-B2-08)
+LHN-TR+09,poi_fd56f61290d6b73c,confirmed,The Arc Tutorial Room + 9 (LHN-B2-09)
+LHN-TR+10,poi_8014c87569e74399,confirmed,The Arc Tutorial Room + 10 (LHN-B2-10)
+LHN-TR+11,poi_d5f7470bedbdc700,confirmed,The Arc Tutorial Room + 11 (LHN-B2-11)
+LHN-TR+12,poi_335f634d2751d13e,confirmed,The Arc Tutorial Room + 12 (LHN-B2-12)
+LHN-TR+13,poi_1b97050fd9688b6f,confirmed,The Arc Tutorial Room + 13 (LHN-L1-01)
+LHN-TR+14,poi_6c038e6fa9e126f8,confirmed,The Arc Tutorial Room + 14 (LHN-L1-02)
+LHN-TR+15,poi_bb79cb880b592c5a,confirmed,The Arc Tutorial Room + 15 (LHN-L1-03)
+LHN-TR+16,poi_cb0eb58bb317c5fe,confirmed,The Arc Tutorial Room + 16 (LHN-L1-04)
+LHN-TR+17,poi_e20f12c7a7cb047d,confirmed,The Arc Tutorial Room + 17 (LHN-L1-05)
+LHN-TR+18,poi_78dfceee5389183e,confirmed,The Arc Tutorial Room + 18 (LHN-L1-06)
+LHN-TR+19,poi_4cea81656af6442f,confirmed,The Arc Tutorial Room + 19 (LHN-L1-07)
+LHN-TR+20,poi_f77ec89b4fe555e5,confirmed,The Arc Tutorial Room + 20 (LHN-L1-08)
+LHN-TR+21,poi_5a296ddf7d6e02ac,confirmed,The Arc Tutorial Room + 21 (LHN-L1-09)
+LHN-TR+22,poi_ff52fb5db43390aa,confirmed,The Arc Tutorial Room + 22 (LHN-L1-10)
+LHN-TR+23,poi_202bbcb73a2ee281,confirmed,The Arc Tutorial Room + 23 (LHN-L1-11)
+LHN-TR+24,poi_e5140bfba349ed9b,confirmed,The Arc Tutorial Room + 24 (LHN-L1-12)
+LHN-TR+25,poi_c6d03ca1af2f7a93,confirmed,The Arc Tutorial Room + 25 (LHN-L1-13)
+LHN-TR+26,poi_243e3283cdf4c955,confirmed,The Arc Tutorial Room + 26 (LHN-L1-14)
+LHN-TR+27,poi_470015b661fbc2fb,confirmed,The Arc Tutorial Room + 27 (LHN-L1-15)
+LHN-TR+28,poi_6c68af424a8332bc,confirmed,The Arc Tutorial Room + 28 (LHN-L1-16)
+LHN-TR+29,poi_8488c706b6a6d618,confirmed,The Arc Tutorial Room + 29 (LHN-L1-17)
+LHN-TR+30,poi_12ed39a71b64fe43,confirmed,The Arc Tutorial Room + 30 (LHN-L1-18)
+LHN-TR+31,poi_d21eb733995ec794,confirmed,The Arc Tutorial Room + 31 (LHN-L1-19)
+LHN-TR+32,poi_0bc54054c9299738,confirmed,The Arc Tutorial Room + 32 (LHN-L1-20)
+LHN-TR+33,poi_6fd93cebfca5ebe3,confirmed,The Arc Tutorial Room + 33 (LHN-L1-21)
+LHN-TR+34,poi_26a30d3123239357,confirmed,The Arc Tutorial Room + 34 (LHN-L1-22)
+LHN-TR+36,poi_4238749c524a64a0,confirmed,The Arc Tutorial Room + 36 (LHN-L2-02)
+LHN-TR+37,poi_fb5001762e3277d9,confirmed,The Arc Tutorial Room + 37 (LHN-L2-03)
+LHN-TR+40,poi_7acc9a3226fc715b,confirmed,The Arc Tutorial Room + 40 (LHN-L2-06)
+LHN-TR+43,poi_59d812ee0e3f5d52,confirmed,The Arc Tutorial Room + 43 (LHN-L2-09)
+LHN-TR+50,poi_67b3cfac3eef758a,confirmed,The Arc Tutorial Room + 50 (LHN-L2-16)
+LHN-TR+52,poi_af10c39241a0f273,confirmed,The Arc Tutorial Room + 52 (LHN-L2-18)
+LHN-TR+53,poi_c694a5b7f5b6484e,confirmed,The Arc Tutorial Room + 53 (LHN-L2-19)
+LHS-LT,poi_ded032b001bc1ca1,confirmed,The Hive Lecture Theatre (LHS-01-04)
+LHS-TR+24,poi_49fb330417ec4dd1,confirmed,The Hive Tutorial Room + 24 (LHS-B2-01)
+LHS-TR+25,poi_2eee169fd48a23fa,confirmed,The Hive Tutorial Room + 25 (LHS-B2-02)
+LHS-TR+26,poi_7ca9dd3a177f6163,confirmed,The Hive Tutorial Room + 26 (LHS-B2-03)
+LHS-TR+27,poi_805cf343a37ca58d,confirmed,The Hive Tutorial Room + 27 (LHS-B2-04)
+LHS-TR+28,poi_824bb3708b886b87,confirmed,The Hive Tutorial Room + 28 (LHS-B2-05)
+LHS-TR+29,poi_b7e6febaa1e15732,confirmed,The Hive Tutorial Room + 29 (LHS-B2-06)
+LHS-TR+30,poi_e2a3123b1b2dd3d4,confirmed,The Hive Tutorial Room + 30 (LHS-B2-07)
+LHS-TR+31,poi_8c2cd8349dc045de,confirmed,The Hive Tutorial Room + 31 (LHS-B2-08)
+LHS-TR+32,poi_dd361814fd2d82cd,confirmed,The Hive Tutorial Room + 32 (LHS-B2-09)
+LHS-TR+33,poi_82d85299198b244a,confirmed,The Hive Tutorial Room + 33 (LHS-B2-10)
+LHS-TR+34,poi_9734589f640c2355,confirmed,The Hive Tutorial Room + 34 (LHS-B2-11)
+LHS-TR+35,poi_9a9a2afe24d1d672,confirmed,The Hive Tutorial Room + 35 (LHS-B1-01)
+LHS-TR+36,poi_8aa3bf5d8d534718,confirmed,The Hive Tutorial Room + 36 (LHS-B1-02)
+LHS-TR+37,poi_401feba382974118,confirmed,The Hive Tutorial Room + 37 (LHS-B1-03)
+LHS-TR+38,poi_ec7d6e144b94eb48,confirmed,The Hive Tutorial Room + 38 (LHS-B1-04)
+LHS-TR+39,poi_97e4ecad53e3d390,confirmed,The Hive Tutorial Room + 39 (LHS-B1-05)
+LHS-TR+40,poi_e3e4cad1255d1cd3,confirmed,The Hive Tutorial Room + 40 (LHS-B1-06)
+LHS-TR+41,poi_b2d201321b463bac,confirmed,The Hive Tutorial Room + 41 (LHS-B1-07)
+LHS-TR+42,poi_b51029a5beeb58e1,confirmed,The Hive Tutorial Room + 42 (LHS-B1-08)
+LHS-TR+43,poi_d3bb8798ee276c25,confirmed,The Hive Tutorial Room + 43 (LHS-B1-09)
+LHS-TR+44,poi_4945c1b429be0139,confirmed,The Hive Tutorial Room + 44 (LHS-B1-10)
+LHS-TR+45,poi_0ca2afce9fea7f52,confirmed,The Hive Tutorial Room + 45 (LHS-B1-11)
+LHS-TR+46,poi_0023fa4856736bf3,confirmed,The Hive Tutorial Room + 46 (LHS-01-05)
+LHS-TR+47,poi_f80931bc6945a07a,confirmed,The Hive Tutorial Room + 47 (LHS-02-01)
+LHS-TR+48,poi_cb3a974ac6503783,confirmed,The Hive Tutorial Room + 48 (LHS-02-02)
+LHS-TR+49,poi_74c721a69c3f4a5b,confirmed,The Hive Tutorial Room + 49 (LHS-02-03)
+LHS-TR+50,poi_97dc080dd9fc0b52,confirmed,The Hive Tutorial Room + 50 (LHS-02-04)
+LHS-TR+51,poi_37713ad0c6654d32,confirmed,The Hive Tutorial Room + 51 (LHS-02-05)
+LHS-TR+52,poi_9103ff54a8078567,confirmed,The Hive Tutorial Room + 52 (LHS-02-06)
+LHS-TR+53,poi_70ce9e3d80423773,confirmed,The Hive Tutorial Room + 53 (LHS-02-07)
+LHS-TR+54,poi_3efdff1e29fa1be7,confirmed,The Hive Tutorial Room + 54 (LHS-02-08)
+LHS-TR+55,poi_bbc89147d47d2194,confirmed,The Hive Tutorial Room + 55 (LHS-03-01)
+LHS-TR+56,poi_ff633ec6cb4ee831,confirmed,The Hive Tutorial Room + 56 (LHS-03-02)
+LHS-TR-36,poi_8aa3bf5d8d534718,confirmed,The Hive Tutorial Room + 36 (LHS-B1-02)
+LHS-TR-42,poi_b51029a5beeb58e1,confirmed,The Hive Tutorial Room + 42 (LHS-B1-08)
+LHS-TR-44,poi_4945c1b429be0139,confirmed,The Hive Tutorial Room + 44 (LHS-B1-10)
+LKC-LT,poi_05ca39611d74cd88,confirmed,Lee Kong Chian LT (SS3-B2-10)
+LNH-LT,poi_eb89c9d8956d0f85,confirmed,The Arc Lecture Theatre typo LNH (LHN-B1-15)
+LT10,poi_edca10d9450171cd,confirmed,North Spine Lecture Theatre 10 (NS4-04-41)
+LT11,poi_a014f7a4e2a1746e,confirmed,North Spine Lecture Theatre 11 (NS2-04-15)
+LT12,poi_1d5f481045a7487b,confirmed,North Spine Lecture Theatre 12 (NS2-04-13)
+LT13,poi_2d1104d85c492bac,confirmed,North Spine Lecture Theatre 13 (NS2-04-11)
+LT14,poi_eb9bee9baf316fe6,confirmed,North Spine Lecture Theatre 14 (NS2-04-09)
+LT15,poi_6557ba329638197a,confirmed,North Spine Lecture Theatre 15 (NS1-04-07)
+LT16,poi_6a64b923d6ca3c35,confirmed,North Spine Lecture Theatre 16 (NS1-04-05)
+LT17,poi_0d0b142e8715ec1f,confirmed,North Spine Lecture Theatre 17 (NS1-04-03)
+LT18,poi_044f2ef02ad04ce4,confirmed,North Spine Lecture Theatre 18 (NS1-04-01)
+LT19,poi_485860f6f3786fa8,confirmed,N2 Lecture Theatre 19 (N2-B2A-01)
+LT19A,poi_e28b47bcc22929f7,confirmed,Lecture Theatre 19A (North Spine)
+LT1A,poi_85cb50ef5e8e1e04,confirmed,Lecture Theatre 1A (LT1A-01-01)
+LT20,poi_344ea5ea32d8e252,confirmed,N2 Lecture Theatre 20 (N2-B2A-04)
+LT22,poi_712cdb3b653ed8db,confirmed,South Spine Lecture Theatre 22 (SS2-B2-07)
+LT23,poi_dfca736b60343a37,confirmed,South Spine Lecture Theatre 23 (SS2-B2-05)
+LT24,poi_15d6a45ea75dc70b,confirmed,South Spine Lecture Theatre 24 (SS1-B2-03)
+LT25,poi_c4be9128b4276a1e,confirmed,South Spine Lecture Theatre 25 (SS1-B2-01)
+LT26,poi_c12747c7ca9cd125,confirmed,South Spine Lecture Theatre 26 (SS4-B2-33)
+LT27,poi_ceb5c03751155309,confirmed,South Spine Lecture Theatre 27 (SS4-B2-31)
+LT28,poi_e958b9bf2667bdf0,confirmed,South Spine Lecture Theatre 28 (SS2-B1-17)
+LT29,poi_b643a540434e151f,confirmed,South Spine Lecture Theatre 29 (SS2-B1-16)
+LT2A,poi_5c35325c1c9dc711,confirmed,Lecture Theatre 2A (LT2A-01-01)
+LT3,poi_497c4945097eac11,confirmed,North Spine Lecture Theatre 3 (NS4-02-32)
+LT4,poi_c5ee6e0406b5bbc0,confirmed,North Spine Lecture Theatre 4 (NS4-02-34)
+LT5,poi_c1a2103c71223dce,confirmed,North Spine Lecture Theatre 5 (NS2-02-07)
+LT6,poi_65c5b109474ebf02,confirmed,North Spine Lecture Theatre 6 (NS2-02-05)
+LT7,poi_0786381f2d1c5032,confirmed,North Spine Lecture Theatre 7 (NS1-02-03)
+LT8,poi_688023c47368793b,confirmed,North Spine Lecture Theatre 8 (NS1-02-01)
+LT9,poi_4553d889a701ee5f,confirmed,North Spine Lecture Theatre 9 (NS4-04-39)
+S3-SR1,poi_e943c2d978c4758d,confirmed,S3 NBS Seminar Room 1 (S3-B3B-36)
+S3-SR10,poi_7f562a9063bda231,confirmed,S3 NBS Seminar Room 10 (S3-B4C-11)
+S3-SR2,poi_38091339f7bac5cd,confirmed,S3 NBS Seminar Room 2 (S3-B3B-37)
+S3-SR3,poi_fdce0b595a18322e,confirmed,S3 NBS Seminar Room 3 (S3-B3B-38)
+S3-SR4,poi_b1572f048adc62f8,confirmed,S3 NBS Seminar Room 4 (S3-B3B-40)
+S3-SR5,poi_f8a9a2b771636ec3,confirmed,S3 NBS Seminar Room 5 (S3-B3B-41)
+S3-SR6,poi_25fdc671efb07a02,confirmed,S3 NBS Seminar Room 6 (S3-B3B-42)
+S3-SR7,poi_884912be55ffdc21,confirmed,S3 NBS Seminar Room 7 (S3-B4C-08)
+S3-SR8,poi_63db6c010d94f07c,confirmed,S3 NBS Seminar Room 8 (S3-B4C-09)
+S3-SR9,poi_9a9e73ed3f9f57d6,confirmed,S3 NBS Seminar Room 9 (S3-B4C-10)
+S4-SR10,poi_7924b075b32092c9,confirmed,S4 NBS Seminar Room 10 (S4-B2B-21)
+S4-SR14,poi_9358f3184f1ad172,confirmed,S4 NBS Seminar Room 14 (S4-B2B-30)
+S4-SR15,poi_bd140da0b05e80aa,confirmed,S4 NBS Seminar Room 15 (S4-B2B-31)
+S4-SR16,poi_f7674d6bb106fe45,confirmed,S4 NBS Seminar Room 16 (S4-B2B-32)
+S4-SR17,poi_7de795b88536b35c,confirmed,S4 NBS Seminar Room 17 (S4-B2C-42)
+S4-SR18,poi_c8b88d09d1e0947b,confirmed,S4 NBS Seminar Room 18 (S4-B2C-43)
+S4-SR19,poi_972af0780497893d,confirmed,S4 NBS Seminar Room 19 (S4-B2C-49)
+S4-SR20,poi_016da6e09861ffbf,confirmed,S4 NBS Seminar Room 20 (S4-B2C-50)
+S4-SR23,poi_1b7798c4666dc53e,confirmed,S4 NBS Seminar Room 23 (S4-B1A-06)
+S4-SR24,poi_c3387ff4a5fdd1e9,confirmed,S4 NBS Seminar Room 24 (S4-B1A-08)
+S4-SR3,poi_38dce5da90b03add,confirmed,S4 NBS Seminar Room 3 (S4-B2A-06)
+S4-SR4,poi_6d1bbb3c38d329ca,confirmed,S4 NBS Seminar Room 4 (S4-B2A-07)
+S4-SR5,poi_0b93364b1f0badc6,confirmed,S4 NBS Seminar Room 5 (S4-B2A-10)
+S4-SR6,poi_c6e9c51bd269c0d0,confirmed,S4 NBS Seminar Room 6 (S4-B2A-11)
+S4-SR7,poi_10a3e413e33c8b66,confirmed,S4 NBS Seminar Room 7 (S4-B2A-13)
+S4-SR8,poi_1166c5ee1af6a8dc,confirmed,S4 NBS Seminar Room 8 (S4-B2A-14)
+S4-SR9,poi_da1e2db2cb43d3a9,confirmed,S4 NBS Seminar Room 9 (S4-B2B-20)
+SBS-TR+5,poi_7f0595be1a86cbc6,confirmed,SBS Tutorial Room + 5 (SBS-01N-25)
+SBS-TR+6,poi_0a0c2859ae12286f,confirmed,SBS Tutorial Room + 6 (SBS-01N-26)
+SPMS LT2,poi_78c9a066cd07b04d,confirmed,SPMS Lecture Theatre 2 (SPMS-03-03)
+SPMS-LT1,poi_6567502a996733aa,confirmed,SPMS Lecture Theatre 1 (SPMS-04-07)
+SPMS-LT2,poi_78c9a066cd07b04d,confirmed,SPMS Lecture Theatre 2 (SPMS-03-03)
+SPMS-LT3,poi_814616fcf7e7ed62,confirmed,SPMS Lecture Theatre 3 (SPMS-03-02)
+SPMS-LT4,poi_29354185f3fff478,confirmed,SPMS Lecture Theatre 4 (SPMS-03-09)
+SPMS-LT5,poi_2b0e7daf0a3bd4e6,confirmed,SPMS Lecture Theatre 5 (SPMS-03-08)
+SPMS-TR+12,poi_7d66d719b596edcf,confirmed,SPMS Tutorial Room + 12 (SPMS-05-06)
+SPMS-TR+13,poi_47e1a640ac1c308f,confirmed,SPMS Tutorial Room + 13 (SPMS-05-05)
+SPMS-TR+14,poi_fcf972efa6fc76db,confirmed,SPMS Tutorial Room + 14 (SPMS-05-04)
+SPMS-TR+15,poi_bb1e33702b469fcc,confirmed,SPMS Tutorial Room + 15 (SPMS-05-03)
+SPMS-TR+16,poi_e73c50e81810f47b,confirmed,SPMS Tutorial Room + 16 (SPMS-05-02)
+SPMS-TR+17,poi_9c997ad8e07a3495,confirmed,SPMS Tutorial Room + 17 (SPMS-05-12)
+SPMS-TR+18,poi_398c82d2f34a4e54,confirmed,SPMS Tutorial Room + 18 (SPMS-05-10)
+SPMS-TR+3,poi_f1659b520c9540b1,confirmed,SPMS Tutorial Room + 3 (SPMS-04-06)
+SPMS-TR+4,poi_4053bbddb6bc4238,confirmed,SPMS Tutorial Room + 4 (SPMS-04-05)
+SPMS-TR+5,poi_8f767f62dbe5cc98,confirmed,SPMS Tutorial Room + 5 (SPMS-04-04)
+SPMS-TR+6,poi_bd93880ae20ac154,confirmed,SPMS Tutorial Room + 6 (SPMS-04-03)
+SPMS-TR+7,poi_58708c08aeda7609,confirmed,SPMS Tutorial Room + 7 (SPMS-04-02)
+SPMS-TR+8,poi_e60178e5cc6a5ad9,confirmed,SPMS Tutorial Room + 8 (SPMS-04-12)
+SPMS-TR+9,poi_1030a7f559955c5a,confirmed,SPMS Tutorial Room + 9 (SPMS-04-11)
+SPMS-TR-13,poi_47e1a640ac1c308f,confirmed,SPMS Tutorial Room + 13 (SPMS-05-05)
+TCT-LT,poi_1ae8c856360746b9,confirmed,Tan Chin Tuan LT (NS4-02-36)
+TR+106,poi_78d49f5d405fee05,confirmed,"Tutorial Room + 106 (Tutorial Room + 106 (SS), SS4-01-40)"
+TR+107,poi_d09a5c9222418692,confirmed,"Tutorial Room + 107 (Tutorial Room + 107 (SS), SS4-01-39)"
+TR+108,poi_716b4ab8d5bf9392,confirmed,"Tutorial Room + 108 (Tutorial Room + 108 (SS), SS4-01-38)"
+TR+109,poi_8e47fc50d2ffc411,confirmed,"Tutorial Room + 109 (Tutorial Room + 109 (SS), SS4-01-37)"
+TR+110,poi_43b401ff0aad0e8c,confirmed,"Tutorial Room + 110 (Tutorial Room + 110 (SS), SS4-01-36)"
+TR+111,poi_f74c997f7a33840f,confirmed,"Tutorial Room + 111 (Tutorial Room + 111 (SS), SS4-01-35)"
+TR+112,poi_57d87329bf7a838e,confirmed,"Tutorial Room + 112 (Tutorial Room + 112 (SS), SS4-01-34)"
+TR+113,poi_9a8203052ad5639a,confirmed,"Tutorial Room + 113 (Tutorial Room + 113 (SS), SS4-01-33)"
+TR+114,poi_e9e5df1fe0c4db9b,confirmed,"Tutorial Room + 114 (Tutorial Room + 114 (SS), SS4-01-32)"
+TR+151,poi_c29d7add7496e603,confirmed,"Tutorial Room + 151 (Tutorial Room + 151 (S4), S4-B2C-36)"
+TR+152,poi_b61c50d64237692f,confirmed,"Tutorial Room + 152 (Tutorial Room + 152 (S4), S4-B2C-38)"
+TR+153,poi_c4d298c9061a2bb3,confirmed,"Tutorial Room + 153 (Tutorial Room + 153 (S4), S4-B2C-39)"
+TR+154,poi_10baa76dbf2ba5a2,confirmed,"Tutorial Room + 154 (Tutorial Room + 154 (S4), S4-B2C-41)"
+TR+159,poi_0f873b7be108dc2e,confirmed,"Tutorial Room + 159 (Tutorial Room + 159 (S4), S4-B2C-46)"
+TR+160,poi_6f6058c139dae140,confirmed,"Tutorial Room + 160 (Tutorial Room + 160 (S4), S4-B2C-48)"
+TR+165,poi_739e995b9859ebec,confirmed,"Tutorial Room + 165 (Tutorial Room + 165 (S4), S4-B2C-53)"
+TR+166,poi_e476b00384cae911,confirmed,"Tutorial Room + 166 (Tutorial Room + 166 (S4), S4-B2C-55)"
+TR+21,poi_dfdc034238b48463,confirmed,"Tutorial Room + 21 (Tutorial Room + 21 (NS), NS4-05-99)"
+TR+22,poi_62b734b12545a3ff,confirmed,"Tutorial Room + 22 (Tutorial Room + 22 (NS), NS4-05-100)"
+TR+23,poi_4a7c955b54b41743,confirmed,"Tutorial Room + 23 (Tutorial Room + 23 (NS), NS4-05-101)"
+TR+29,poi_52043e62d9dd253e,confirmed,"Tutorial Room + 29 (Tutorial Room + 29 (NS), NS2-05-22)"
+TR+30,poi_a46a581c1f434a2b,confirmed,"Tutorial Room + 30 (Tutorial Room + 30 (NS), NS2-05-23)"
+TR+31,poi_a1ed00b0847fc174,confirmed,"Tutorial Room + 31 (Tutorial Room + 31 (NS), NS2-05-24)"
+TR+32,poi_01c1b77ddfe29ad7,confirmed,"Tutorial Room + 32 (Tutorial Room + 32 (NS), NS2-05-25)"
+TR+33,poi_4526badb2990fb7c,confirmed,"Tutorial Room + 33 (Tutorial Room + 33 (NS), NS2-05-26)"
+TR+34,poi_c145bea4cc849d1a,confirmed,"Tutorial Room + 34 (Tutorial Room + 34 (NS), NS2-05-27)"
+TR+35,poi_cdef7ee27de8ae75,confirmed,"Tutorial Room + 35 (Tutorial Room + 35 (NS), NS2-05-28)"
+TR+36,poi_51504dd1b54dcf2f,confirmed,"Tutorial Room + 36 (Tutorial Room + 36 (NS), NS2-05-29)"
+TR+37,poi_6b85eda7829f76d2,confirmed,"Tutorial Room + 37 (Tutorial Room + 37 (NS), NS2-05-30)"
+TR+61,poi_e117838a5549ebbd,confirmed,"Tutorial Room + 61 (Tutorial Room + 61 (SS), SS1-B1-07)"
+TR+62,poi_5ca8aab384c1abb9,confirmed,"Tutorial Room + 62 (Tutorial Room + 62 (SS), SS1-B1-06)"
+TR+63,poi_386251c2aac53054,confirmed,"Tutorial Room + 63 (Tutorial Room + 63 (SS), SS1-B1-05)"
+TR+64,poi_7c51f398f5b8a624,confirmed,"Tutorial Room + 64 (Tutorial Room + 64 (SS), SS1-B1-04)"
+TR+65,poi_9ca7618b008d60c4,confirmed,"Tutorial Room + 65 (Tutorial Room + 65 (SS), SS1-B1-03)"
+TR+66,poi_8b40f56209e3d1ed,confirmed,"Tutorial Room + 66 (Tutorial Room + 66 (SS), SS1-B1-02)"
+TR+67,poi_b3ae29428cb6bae5,confirmed,"Tutorial Room + 67 (Tutorial Room + 67 (SS), SS1-B1-01)"
+TR+68,poi_8ef0af2dc98ef19a,confirmed,"Tutorial Room + 68 (Tutorial Room + 68 (SS), SS1-B1-14)"
+TR+69,poi_ab2f2bc7705d4599,confirmed,"Tutorial Room + 69 (Tutorial Room + 69 (SS), SS1-B1-13)"
+TR+77,poi_3e5578b94fe77d06,confirmed,"Tutorial Room + 77 (Tutorial Room + 77 (SS), SS4-B1-34)"
+TR+78,poi_873860c0cebd8b8f,confirmed,"Tutorial Room + 78 (Tutorial Room + 78 (SS), SS4-B1-33)"
+TR+79,poi_fd430b3801eed77b,confirmed,"Tutorial Room + 79 (Tutorial Room + 79 (SS), SS4-B1-32)"
+TR+80,poi_2fc54d75f4e9f59e,confirmed,"Tutorial Room + 80 (Tutorial Room + 80 (SS), SS4-B1-31)"
+TR+87,poi_439a024bedd3d96f,confirmed,"Tutorial Room + 87 (Tutorial Room + 87 (SS), )"
+TR+88,poi_448f054e3e24fd1c,confirmed,"Tutorial Room + 88 (Tutorial Room + 88 (SS), SS2-01-09)"
+TR+89,poi_ce63c7e79ab72e44,confirmed,"Tutorial Room + 89 (Tutorial Room + 89 (SS), SS2-01-10)"
+TR+90,poi_02d6d57de2911d2d,confirmed,"Tutorial Room + 90 (Tutorial Room + 90 (SS), SS2-01-11)"
+TR+91,poi_b389098e5da3cea3,confirmed,"Tutorial Room + 91 (Tutorial Room + 91 (SS), SS2-01-12)"
+TR+92,poi_177cedf836c85162,confirmed,"Tutorial Room + 92 (Tutorial Room + 92 (SS), SS2-01-13)"
+TR+93,poi_2273f8b8ee03c373,confirmed,"Tutorial Room + 93 (Tutorial Room + 93 (SS), SS2-01-14)"
+TR+94,poi_9647aa9589fbbc39,confirmed,"Tutorial Room + 94 (Tutorial Room + 94 (SS), SS2-01-15)"
+TR+95,poi_70376f0c9d39770d,confirmed,"Tutorial Room + 95 (Tutorial Room + 95 (SS), SS2-01-16)"
+TR+96,poi_38295ca63e43d7ea,confirmed,"Tutorial Room + 96 (Tutorial Room + 96 (SS), SS2-01-17)"
