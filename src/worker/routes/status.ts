@@ -38,11 +38,17 @@ export function parseStrictDate(value: string | undefined): string {
   return result.data;
 }
 
-function calendarYearForAcadsem(acadsem: string): number | null {
+function dateBelongsToAcadsem(acadsem: string, date: string): boolean {
   const match = /^(\d{4});([12])$/.exec(acadsem);
-  if (match === null) return null;
+  if (match === null) return false;
   const baseYear = Number(match[1]);
-  return match[2] === "1" ? baseYear : baseYear + 1;
+  const requestedYear = Number(date.slice(0, 4));
+  const requestedMonth = Number(date.slice(5, 7));
+  return match[2] === "1"
+    ? requestedYear === baseYear && requestedMonth >= 7 && requestedMonth <= 12
+    : requestedYear === baseYear + 1 &&
+        requestedMonth >= 1 &&
+        requestedMonth <= 6;
 }
 
 export async function loadStatus(
@@ -73,8 +79,7 @@ export async function loadStatus(
     );
   }
   const dataset = parsedDataset.data;
-  const semesterYear = calendarYearForAcadsem(dataset.acadsem);
-  if (semesterYear === null || Number(date.slice(0, 4)) !== semesterYear) {
+  if (!dateBelongsToAcadsem(dataset.acadsem, date)) {
     throw new ApiError(
       503,
       "DATASET_UNAVAILABLE",

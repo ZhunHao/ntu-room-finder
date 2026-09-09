@@ -156,11 +156,11 @@ describe("GET /api/venues/available", () => {
   it("returns no venues for an explicitly unsupported date", async () => {
     const datasetId = "availability-unsupported";
     await seedDataset(datasetId);
-    await seedCalendarDay(datasetId, "2026-09-09", "unsupported");
+    await seedCalendarDay(datasetId, "2026-09-20", "unsupported");
     await seedVenue(datasetId);
 
     const response = await SELF.fetch(
-      "http://local.test/api/venues/available?date=2026-09-09&start=12:20",
+      "http://local.test/api/venues/available?date=2026-09-20&start=12:20",
     );
 
     expect(response.status).toBe(200);
@@ -335,6 +335,55 @@ describe("GET /api/venues/available", () => {
     ]);
   });
 
+  it("rejects more than 20 unique building filters", async () => {
+    const buildings = Array.from(
+      { length: 21 },
+      (_, index) => `building=B${index}`,
+    ).join("&");
+
+    const response = await SELF.fetch(
+      `http://local.test/api/venues/available?date=2026-09-08&start=12:20&${buildings}`,
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({
+      error: {
+        code: "INVALID_BUILDING",
+        message: "at most 20 unique building filters are allowed",
+      },
+    });
+  });
+
+  it("deduplicates repeated building and type filters before querying", async () => {
+    const datasetId = "availability-filter-deduplication";
+    await seedDataset(datasetId);
+    await seedCalendarDay(datasetId, "2026-09-08", "supported");
+    await seedVenue(
+      datasetId,
+      "north-tr",
+      "North TR",
+      "North",
+      "tutorial_room",
+      "NTR",
+    );
+    const repeatedBuildings = Array.from(
+      { length: 25 },
+      () => "building=North",
+    ).join("&");
+    const repeatedTypes = Array.from(
+      { length: 25 },
+      () => "type=tutorial_room",
+    ).join("&");
+
+    const response = await SELF.fetch(
+      `http://local.test/api/venues/available?date=2026-09-08&start=12:20&${repeatedBuildings}&${repeatedTypes}`,
+    );
+
+    expect(response.status).toBe(200);
+    const body = await response.json<{ venues: Array<{ venueId: string }> }>();
+    expect(body.venues.map((venue) => venue.venueId)).toEqual(["north-tr"]);
+  });
+
   it("never leaks colliding candidate content", async () => {
     const candidateId = "availability-candidate";
     const activeId = "availability-active";
@@ -358,6 +407,7 @@ describe("GET /api/venues/available", () => {
       "tutorial_room",
       "A",
     );
+    await seedBlock(candidateId, "shared", "candidate-conflict", 730, 790, 2);
 
     const response = await SELF.fetch(
       "http://local.test/api/venues/available?date=2026-09-08&start=12:20",

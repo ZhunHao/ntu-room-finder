@@ -80,6 +80,47 @@ describe("GET /api/status", () => {
     });
   });
 
+  it.each([
+    ["2026;1", "2026-07-01"],
+    ["2026;1", "2026-12-31"],
+    ["2026;2", "2027-01-01"],
+    ["2026;2", "2027-03-15"],
+    ["2026;2", "2027-06-30"],
+  ])("accepts %s calendar boundary %s", async (acadsem, date) => {
+    const datasetId = `status-boundary-${acadsem.replace(";", "-")}-${date}`;
+    await seedActiveDataset(datasetId, acadsem);
+    await seedCalendarDay(datasetId, date);
+
+    const response = await SELF.fetch(
+      `http://local.test/api/status?date=${date}`,
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      meta: { acadsem },
+      date,
+      coverageStatus: "supported",
+    });
+  });
+
+  it.each([
+    ["2026;1", "2026-06-30"],
+    ["2026;2", "2027-07-01"],
+  ])("rejects %s date %s outside its half-year", async (acadsem, date) => {
+    const datasetId = `status-outside-window-${acadsem.replace(";", "-")}`;
+    await seedActiveDataset(datasetId, acadsem);
+    await seedCalendarDay(datasetId, date);
+
+    const response = await SELF.fetch(
+      `http://local.test/api/status?date=${date}`,
+    );
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: "DATASET_UNAVAILABLE" },
+    });
+  });
+
   it("returns explicit unsupported calendar status", async () => {
     const datasetId = "status-unsupported";
     await seedActiveDataset(datasetId);
@@ -137,6 +178,19 @@ describe("GET /api/status", () => {
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toMatchObject({
       error: { code: "CALENDAR_UNAVAILABLE" },
+    });
+  });
+
+  it("fails closed when the active acadsem is malformed", async () => {
+    await seedActiveDataset("status-malformed-acadsem", "AY2026-27-S1");
+
+    const response = await SELF.fetch(
+      "http://local.test/api/status?date=2026-09-08",
+    );
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: "DATASET_UNAVAILABLE" },
     });
   });
 

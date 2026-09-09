@@ -19,6 +19,8 @@ const venueTypeSchema = z.enum([
   "seminar_room",
   "tutorial_room",
 ]);
+const MAX_BUILDING_FILTERS = 20;
+const MAX_VENUE_TYPE_FILTERS = 3;
 
 export function resolveSingaporeNow(now: Date): {
   date: string;
@@ -131,7 +133,7 @@ availableRoute.get("/", async (context) => {
   }
   const duration = parsedDuration.data;
 
-  const buildings = context.req.queries("building") ?? [];
+  const buildings = [...new Set(context.req.queries("building") ?? [])];
   if (!buildings.every((value) => buildingSchema.safeParse(value).success)) {
     throw new ApiError(
       400,
@@ -139,7 +141,21 @@ availableRoute.get("/", async (context) => {
       "building filters must be nonempty and at most 100 characters",
     );
   }
-  const typeValues = context.req.queries("type") ?? [];
+  if (buildings.length > MAX_BUILDING_FILTERS) {
+    throw new ApiError(
+      400,
+      "INVALID_BUILDING",
+      `at most ${MAX_BUILDING_FILTERS} unique building filters are allowed`,
+    );
+  }
+  const typeValues = [...new Set(context.req.queries("type") ?? [])];
+  if (typeValues.length > MAX_VENUE_TYPE_FILTERS) {
+    throw new ApiError(
+      400,
+      "INVALID_TYPE",
+      `at most ${MAX_VENUE_TYPE_FILTERS} unique type filters are allowed`,
+    );
+  }
   const parsedTypes = z.array(venueTypeSchema).safeParse(typeValues);
   if (!parsedTypes.success) {
     throw new ApiError(
@@ -172,8 +188,8 @@ availableRoute.get("/", async (context) => {
     startMinute,
     startMinute + duration,
     {
-      buildings: [...new Set(buildings)],
-      venueTypes: [...new Set(parsedTypes.data)] as VenueType[],
+      buildings,
+      venueTypes: parsedTypes.data as VenueType[],
     },
   );
 
