@@ -81,6 +81,25 @@ async function insertOccupancyBlock(datasetId: string): Promise<void> {
     .run();
 }
 
+type SqlScalar = string | number;
+
+async function insertCustomOccupancyBlock(
+  datasetId: string,
+  fingerprint: string,
+  day: SqlScalar,
+  startMinute: SqlScalar,
+  endMinute: SqlScalar,
+  weekMask: SqlScalar,
+): Promise<void> {
+  await env.DB.prepare(
+    `INSERT INTO occupancy_blocks (
+      dataset_id, fingerprint, venue_id, day, start_minute, end_minute, week_mask
+    ) VALUES (?, ?, 'venue-1', ?, ?, ?, ?)`,
+  )
+    .bind(datasetId, fingerprint, day, startMinute, endMinute, weekMask)
+    .run();
+}
+
 async function deleteDatasets(...datasetIds: string[]): Promise<void> {
   await env.DB.prepare(
     `DELETE FROM dataset_versions
@@ -221,6 +240,47 @@ describe("versioned D1 schema", () => {
       await deleteDatasets(venueDatasetId, blockDatasetId);
     }
   });
+
+  it.each([
+    ["noncanonical day", "SUN", 480, 540, 1],
+    ["text day", "not-a-day", 480, 540, 1],
+    ["text start", "MON", "not-a-minute", 540, 1],
+    ["real start", "MON", 480.5, 540, 1],
+    ["negative start", "MON", -1, 540, 1],
+    ["start at day end", "MON", 1440, 1440, 1],
+    ["text end", "MON", 480, "not-a-minute", 1],
+    ["real end", "MON", 480, 540.5, 1],
+    ["zero end", "MON", 0, 0, 1],
+    ["end after day", "MON", 480, 1441, 1],
+    ["equal minutes", "MON", 540, 540, 1],
+    ["reversed minutes", "MON", 600, 540, 1],
+    ["text week mask", "MON", 480, 540, "not-a-mask"],
+    ["real week mask", "MON", 480, 540, 1.5],
+    ["zero week mask", "MON", 480, 540, 0],
+    ["out-of-range week mask", "MON", 480, 540, 8192],
+  ])(
+    "rejects occupancy blocks with %s",
+    async (caseName, day, startMinute, endMinute, weekMask) => {
+      const datasetId = `schema-invalid-block-${caseName.replaceAll(" ", "-")}`;
+      try {
+        await insertDataset(datasetId);
+        await insertVenue(datasetId);
+
+        await expect(
+          insertCustomOccupancyBlock(
+            datasetId,
+            "invalid-block",
+            day,
+            startMinute,
+            endMinute,
+            weekMask,
+          ),
+        ).rejects.toThrow(/CHECK constraint failed/);
+      } finally {
+        await deleteDatasets(datasetId);
+      }
+    },
+  );
 
   it("rejects occupancy sources scoped to another dataset's block", async () => {
     const blockDatasetId = "schema-source-block";

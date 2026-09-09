@@ -108,6 +108,29 @@ export async function listAvailableVenues(
   conditions.push(
     `NOT EXISTS (
       SELECT 1
+      FROM occupancy_blocks AS invalid
+      WHERE invalid.dataset_id = venues.dataset_id
+        AND invalid.venue_id = venues.venue_id
+        AND (
+          typeof(invalid.day) != 'text'
+          OR invalid.day NOT IN ('MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT')
+          OR typeof(invalid.start_minute) != 'integer'
+          OR invalid.start_minute < 0
+          OR invalid.start_minute > 1439
+          OR typeof(invalid.end_minute) != 'integer'
+          OR invalid.end_minute < 1
+          OR invalid.end_minute > 1440
+          OR invalid.start_minute >= invalid.end_minute
+          OR typeof(invalid.week_mask) != 'integer'
+          OR invalid.week_mask < 1
+          OR invalid.week_mask > 8191
+        )
+    )`,
+  );
+
+  conditions.push(
+    `NOT EXISTS (
+      SELECT 1
       FROM occupancy_blocks AS conflicts
       WHERE conflicts.dataset_id = venues.dataset_id
         AND conflicts.venue_id = venues.venue_id

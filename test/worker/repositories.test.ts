@@ -183,13 +183,13 @@ describe("dataset-scoped content repositories", () => {
     const activeId = "repository-calendar-zzz-active";
     const date = "2026-09-09";
     await insertDataset(candidateId, "candidate", "2026-09-09T10:00:00Z");
-    await insertCalendarDay(candidateId, date, "Candidate Wednesday");
+    await insertCalendarDay(candidateId, date, "MON");
     await insertDataset(activeId, "active", "2026-09-08T10:00:00Z");
-    await insertCalendarDay(activeId, date, "Wednesday");
+    await insertCalendarDay(activeId, date, "WED");
 
     await expect(getCalendarDay(env.DB, activeId, date)).resolves.toEqual({
       date,
-      weekday: "Wednesday",
+      weekday: "WED",
       teachingWeek: 5,
       periodType: "teaching",
       coverageStatus: "supported",
@@ -248,7 +248,7 @@ describe("dataset-scoped content repositories", () => {
     const activeId = "repository-malformed-calendar";
     const date = "2026-09-10";
     await insertDataset(activeId, "active", "2026-09-08T10:00:00Z");
-    await insertCalendarDay(activeId, date, "Thursday");
+    await insertCalendarDay(activeId, date, "THU");
     await env.DB.prepare(
       `UPDATE calendar_days
        SET teaching_week = 'not-an-integer'

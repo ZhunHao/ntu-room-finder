@@ -25,6 +25,7 @@ const routeDatasetSchema = z.object({
   acadsem: z.string().regex(/^\d{4};[12]$/),
   sourceTimestamp: z.string().datetime({ offset: true }),
 });
+const SUPPORTED_WEEKDAYS = new Set(["MON", "TUE", "WED", "THU", "FRI", "SAT"]);
 
 export function parseStrictDate(value: string | undefined): string {
   const result = strictDateSchema.safeParse(value);
@@ -87,7 +88,25 @@ export async function loadStatus(
     );
   }
 
-  const calendarDay = await getCalendarDay(db, dataset.datasetId, date);
+  let calendarDay;
+  try {
+    calendarDay = await getCalendarDay(db, dataset.datasetId, date);
+  } catch (error) {
+    if (
+      error instanceof z.ZodError &&
+      error.issues.every(
+        (issue) =>
+          issue.path[0] === "weekday" || issue.path[0] === "teaching_week",
+      )
+    ) {
+      throw new ApiError(
+        503,
+        "CALENDAR_UNAVAILABLE",
+        "Calendar coverage is unavailable for the requested date",
+      );
+    }
+    throw error;
+  }
   if (calendarDay === null) {
     throw new ApiError(
       503,
@@ -98,9 +117,10 @@ export async function loadStatus(
 
   if (
     calendarDay.coverageStatus === "supported" &&
-    (calendarDay.teachingWeek === null ||
+    (!SUPPORTED_WEEKDAYS.has(calendarDay.weekday) ||
+      calendarDay.teachingWeek === null ||
       calendarDay.teachingWeek < 1 ||
-      calendarDay.teachingWeek > 31)
+      calendarDay.teachingWeek > 13)
   ) {
     throw new ApiError(
       503,

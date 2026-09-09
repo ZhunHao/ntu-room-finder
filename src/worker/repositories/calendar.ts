@@ -11,7 +11,7 @@ export type CalendarDay = {
 
 const calendarDayRowSchema = z.object({
   date: z.string(),
-  weekday: z.string(),
+  weekday: z.enum(["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]),
   teaching_week: z.number().int().nullable(),
   period_type: z.string(),
   coverage_status: z.enum(["supported", "unsupported"]),

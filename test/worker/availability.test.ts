@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { SELF } from "cloudflare:test";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveSingaporeNow } from "../../src/worker/routes/venues-available";
 
 const datasetIds = new Set<string>();
@@ -106,7 +106,30 @@ async function seedBlock(
     .run();
 }
 
+async function seedCorruptBlock(
+  datasetId: string,
+  fingerprint: string,
+  day: string,
+  start: string | number,
+  end: string | number,
+  weekMask: string | number,
+) {
+  await env.DB.prepare("PRAGMA ignore_check_constraints = ON").run();
+  try {
+    await env.DB.prepare(
+      `INSERT INTO occupancy_blocks (
+        dataset_id, fingerprint, venue_id, day, start_minute, end_minute, week_mask
+      ) VALUES (?, ?, 'poi_1', ?, ?, ?, ?)`,
+    )
+      .bind(datasetId, fingerprint, day, start, end, weekMask)
+      .run();
+  } finally {
+    await env.DB.prepare("PRAGMA ignore_check_constraints = OFF").run();
+  }
+}
+
 afterEach(async () => {
+  vi.useRealTimers();
   await env.DB.prepare(
     "UPDATE app_state SET value = NULL WHERE key = 'active_dataset_id'",
   ).run();
@@ -126,6 +149,52 @@ describe("GET /api/venues/available", () => {
       startMinute: 743,
     });
   });
+
+  it.each([
+    ["2026-09-08T15:30:00.000Z", "", "23:30", 30, ["poi_1"]],
+    ["2026-09-08T15:31:00.000Z", "", "23:31", 30, []],
+    ["2026-09-08T15:51:00.000Z", "?duration=10", "23:51", 10, []],
+  ])(
+    "handles the Now interval at Singapore time %s without a false 400",
+    async (
+      instant,
+      query,
+      expectedStart,
+      expectedDuration,
+      expectedVenueIds,
+    ) => {
+      const datasetId = `availability-late-now-${instant.slice(14, 16)}`;
+      await seedDataset(datasetId);
+      await seedCalendarDay(datasetId, "2026-09-08", "supported");
+      await seedVenue(datasetId);
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(instant));
+
+      const response = await SELF.fetch(
+        `http://local.test/api/venues/available${query}`,
+      );
+
+      expect(response.status).toBe(200);
+      const body = await response.json<{
+        meta: { datasetId: string };
+        date: string;
+        start: string;
+        duration: number;
+        coverageStatus: string;
+        venues: Array<{ venueId: string }>;
+      }>();
+      expect(body).toMatchObject({
+        meta: { datasetId },
+        date: "2026-09-08",
+        start: expectedStart,
+        duration: expectedDuration,
+        coverageStatus: "supported",
+      });
+      expect(body.venues.map((venue) => venue.venueId)).toEqual(
+        expectedVenueIds,
+      );
+    },
+  );
 
   it("treats a class ending at the requested start as non-overlapping", async () => {
     const datasetId = "availability-boundary";
@@ -167,6 +236,31 @@ describe("GET /api/venues/available", () => {
     await expect(response.json()).resolves.toMatchObject({
       coverageStatus: "unsupported",
       venues: [],
+    });
+  });
+
+  it("returns calendar unavailable instead of availability for supported Sunday", async () => {
+    const datasetId = "availability-invalid-supported-sunday";
+    await seedDataset(datasetId);
+    await seedCalendarDay(datasetId, "2026-09-20", "supported");
+    await env.DB.prepare(
+      `UPDATE calendar_days SET weekday = 'SUN'
+       WHERE dataset_id = ? AND date = '2026-09-20'`,
+    )
+      .bind(datasetId)
+      .run();
+    await seedVenue(datasetId);
+
+    const response = await SELF.fetch(
+      "http://local.test/api/venues/available?date=2026-09-20&start=12:20",
+    );
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({
+      error: {
+        code: "CALENDAR_UNAVAILABLE",
+        message: "Calendar coverage is unavailable for the requested date",
+      },
     });
   });
 
@@ -226,6 +320,40 @@ describe("GET /api/venues/available", () => {
     const body = await response.json<{ venues: Array<{ venueId: string }> }>();
     expect(body.venues.map((venue) => venue.venueId)).toEqual(["poi_1"]);
   });
+
+  it.each([
+    ["noncanonical day", "SUN", 730, 790, 2],
+    ["text start", "TUE", "not-a-minute", 100, 2],
+    ["negative start", "TUE", -1, 100, 2],
+    ["text end", "TUE", 1400, "not-a-minute", 2],
+    ["end after midnight", "TUE", 1400, 1441, 2],
+    ["reversed minutes", "TUE", 800, 700, 2],
+    ["zero week mask", "TUE", 730, 790, 0],
+    ["text week mask", "TUE", 730, 790, "not-a-mask"],
+  ])(
+    "excludes a venue with corrupt occupancy %s",
+    async (caseName, day, start, end, weekMask) => {
+      const datasetId = `availability-corrupt-${caseName.replaceAll(" ", "-")}`;
+      await seedDataset(datasetId);
+      await seedCalendarDay(datasetId, "2026-09-08", "supported");
+      await seedVenue(datasetId);
+      await seedCorruptBlock(
+        datasetId,
+        "corrupt-block",
+        day,
+        start,
+        end,
+        weekMask,
+      );
+
+      const response = await SELF.fetch(
+        "http://local.test/api/venues/available?date=2026-09-08&start=12:20",
+      );
+
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toMatchObject({ venues: [] });
+    },
+  );
 
   it("aggregates aliases and reports the first later active booking", async () => {
     const datasetId = "availability-next-booking";

@@ -77,10 +77,17 @@ CREATE TABLE occupancy_blocks (
   dataset_id TEXT NOT NULL,
   fingerprint TEXT NOT NULL,
   venue_id TEXT NOT NULL,
-  day TEXT NOT NULL,
-  start_minute INTEGER NOT NULL,
-  end_minute INTEGER NOT NULL,
-  week_mask INTEGER NOT NULL,
+  day TEXT NOT NULL CHECK (day IN ('MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT')),
+  start_minute INTEGER NOT NULL CHECK (
+    typeof(start_minute) = 'integer' AND start_minute BETWEEN 0 AND 1439
+  ),
+  end_minute INTEGER NOT NULL CHECK (
+    typeof(end_minute) = 'integer' AND end_minute BETWEEN 1 AND 1440
+  ),
+  week_mask INTEGER NOT NULL CHECK (
+    typeof(week_mask) = 'integer' AND week_mask BETWEEN 1 AND 8191
+  ),
+  CHECK (start_minute < end_minute),
   PRIMARY KEY (dataset_id, fingerprint),
   FOREIGN KEY (dataset_id, venue_id)
     REFERENCES venues(dataset_id, venue_id) ON DELETE CASCADE

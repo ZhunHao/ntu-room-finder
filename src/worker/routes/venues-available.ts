@@ -99,7 +99,8 @@ availableRoute.get("/", async (context) => {
   let date: string;
   let start: string;
   let startMinute: number;
-  if (dateValue === undefined) {
+  const nowMode = dateValue === undefined;
+  if (nowMode) {
     ({ date, start, startMinute } = resolveSingaporeNow(new Date()));
   } else {
     date = parseStrictDate(dateValue);
@@ -124,7 +125,7 @@ availableRoute.get("/", async (context) => {
   }
 
   const parsedDuration = durationSchema.safeParse(durationValue ?? "30");
-  if (!parsedDuration.success || startMinute + parsedDuration.data > 1440) {
+  if (!parsedDuration.success) {
     throw new ApiError(
       400,
       "INVALID_DURATION",
@@ -132,6 +133,14 @@ availableRoute.get("/", async (context) => {
     );
   }
   const duration = parsedDuration.data;
+  const crossesMidnight = startMinute + duration > 1440;
+  if (crossesMidnight && !nowMode) {
+    throw new ApiError(
+      400,
+      "INVALID_DURATION",
+      "duration must be a positive 10-minute increment that does not cross midnight",
+    );
+  }
 
   const buildings = [...new Set(context.req.queries("building") ?? [])];
   if (!buildings.every((value) => buildingSchema.safeParse(value).success)) {
@@ -176,6 +185,17 @@ availableRoute.get("/", async (context) => {
       start,
       duration,
       coverageStatus: "unsupported" as const,
+      venues: [],
+    });
+  }
+
+  if (crossesMidnight) {
+    return context.json({
+      meta,
+      date,
+      start,
+      duration,
+      coverageStatus: "supported" as const,
       venues: [],
     });
   }

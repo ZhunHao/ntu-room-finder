@@ -139,6 +139,61 @@ describe("GET /api/status", () => {
   });
 
   it.each([
+    ["noncanonical weekday", "Monday", 2],
+    ["empty weekday", "", 2],
+    ["Sunday teaching", "SUN", 2],
+    ["week zero", "MON", 0],
+    ["week fourteen", "MON", 14],
+    ["week thirty-one", "MON", 31],
+  ])(
+    "fails closed for supported calendar rows with %s",
+    async (caseName, weekday, teachingWeek) => {
+      const datasetId = `status-invalid-calendar-${caseName.replaceAll(" ", "-")}`;
+      await seedActiveDataset(datasetId);
+      await seedCalendarDay(datasetId, "2026-09-08");
+      await env.DB.prepare(
+        `UPDATE calendar_days
+         SET weekday = ?, teaching_week = ?
+         WHERE dataset_id = ? AND date = '2026-09-08'`,
+      )
+        .bind(weekday, teachingWeek, datasetId)
+        .run();
+
+      const response = await SELF.fetch(
+        "http://local.test/api/status?date=2026-09-08",
+      );
+
+      expect(response.status).toBe(503);
+      await expect(response.json()).resolves.toMatchObject({
+        error: { code: "CALENDAR_UNAVAILABLE" },
+      });
+    },
+  );
+
+  it("allows Sunday with no teaching week when coverage is unsupported", async () => {
+    const datasetId = "status-unsupported-sunday";
+    await seedActiveDataset(datasetId);
+    await seedCalendarDay(datasetId, "2026-09-20", "unsupported");
+    await env.DB.prepare(
+      `UPDATE calendar_days SET weekday = 'SUN'
+       WHERE dataset_id = ? AND date = '2026-09-20'`,
+    )
+      .bind(datasetId)
+      .run();
+
+    const response = await SELF.fetch(
+      "http://local.test/api/status?date=2026-09-20",
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      weekday: "SUN",
+      teachingWeek: null,
+      coverageStatus: "unsupported",
+    });
+  });
+
+  it.each([
     ["2026-02-30", "INVALID_DATE"],
     ["09-08-2026", "INVALID_DATE"],
     ["2026-09-08&date=2026-09-09", "INVALID_DATE"],
@@ -218,7 +273,7 @@ describe("GET /api/status", () => {
     await seedActiveDataset(datasetId);
     await seedCalendarDay(datasetId, "2026-09-08");
     await env.DB.prepare(
-      `UPDATE calendar_days SET weekday = X'00'
+      `UPDATE calendar_days SET period_type = X'00'
        WHERE dataset_id = ? AND date = '2026-09-08'`,
     )
       .bind(datasetId)
