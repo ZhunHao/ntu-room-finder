@@ -104,19 +104,19 @@ afterEach(async () => {
 describe("active dataset repository", () => {
   it("follows app_state instead of selecting another dataset by state", async () => {
     await insertDataset(
-      "repository-active-pointer",
-      "active",
-      "2026-09-08T10:00:00Z",
-    );
-    await insertDataset(
-      "repository-active-decoy",
+      "repository-active-000-decoy",
       "active",
       "2026-09-09T10:00:00Z",
     );
-    await pointAt("repository-active-pointer");
+    await insertDataset(
+      "repository-active-zzz-pointer",
+      "active",
+      "2026-09-08T10:00:00Z",
+    );
+    await pointAt("repository-active-zzz-pointer");
 
     await expect(getActiveDataset(env.DB)).resolves.toEqual({
-      datasetId: "repository-active-pointer",
+      datasetId: "repository-active-zzz-pointer",
       acadsem: "AY2026-27-S1",
       sourceTimestamp: "2026-09-08T10:00:00Z",
     });
@@ -150,13 +150,13 @@ describe("active dataset repository", () => {
 
 describe("dataset-scoped content repositories", () => {
   it("returns only the selected dataset's calendar day for a colliding date", async () => {
-    const activeId = "repository-calendar-active";
-    const candidateId = "repository-calendar-candidate";
+    const candidateId = "repository-calendar-000-candidate";
+    const activeId = "repository-calendar-zzz-active";
     const date = "2026-09-09";
-    await insertDataset(activeId, "active", "2026-09-08T10:00:00Z");
     await insertDataset(candidateId, "candidate", "2026-09-09T10:00:00Z");
-    await insertCalendarDay(activeId, date, "Wednesday");
     await insertCalendarDay(candidateId, date, "Candidate Wednesday");
+    await insertDataset(activeId, "active", "2026-09-08T10:00:00Z");
+    await insertCalendarDay(activeId, date, "Wednesday");
 
     await expect(getCalendarDay(env.DB, activeId, date)).resolves.toEqual({
       date,
