@@ -24,3 +24,55 @@ export type AvailableVenue = VenueSummary & {
   nextBookingMinute: number | null;
   remainingMinutes: number | null;
 };
+
+export type BuildingSummary = {
+  name: string;
+  venueCount: number;
+};
+
+export type VenueDirectoryPagination = {
+  page: number;
+  pageSize: number;
+  total: number;
+};
+
+export type CourseReference = {
+  courseCode: string;
+  classIndex: string;
+  classType: string;
+  classGroup: string;
+  timetableCode: string;
+  originalRemark: string;
+  startMinute: number;
+  endMinute: number;
+};
+
+export type VenueScheduleBlock = {
+  occupancyFingerprint: string;
+  startMinute: number;
+  endMinute: number;
+  courseRefs: CourseReference[];
+};
+
+export type VenueScheduleDay = {
+  day: "MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT";
+  blocks: VenueScheduleBlock[];
+};
+
+export type BuildingsResponse = {
+  meta: ApiMeta;
+  buildings: BuildingSummary[];
+};
+
+export type VenueDirectoryResponse = {
+  meta: ApiMeta;
+  pagination: VenueDirectoryPagination;
+  venues: VenueSummary[];
+};
+
+export type VenueDetailResponse = {
+  meta: ApiMeta;
+  week: number;
+  venue: VenueSummary;
+  schedule: VenueScheduleDay[];
+};
