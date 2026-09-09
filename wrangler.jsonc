@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ntu-room-finder",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-09-09",
+  "assets": {
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ntu-room-finder",
+      "database_id": "local-dev"
+    }
+  ]
+}
