@@ -188,6 +188,8 @@ def parse_calendar_text(text: str, acadsem: str) -> dict[date, CalendarDay]:
     except ValueError:
         raise ValueError(f"invalid acadsem format: {acadsem}") from None
 
+    default_year = year + 1 if sem_str in ("2", "S", "Special") else year
+
     if not _matches_term(text, year, sem_str):
         raise ValueError(f"academic calendar academic year or semester mismatch for {acadsem}")
 
@@ -199,7 +201,7 @@ def parse_calendar_text(text: str, acadsem: str) -> dict[date, CalendarDay]:
         w = int(match.group(1))
         if w in found_weeks:
             raise ValueError(f"duplicate teaching week: {w}")
-        date_range = _parse_date_range(match.group(2), default_year=year)
+        date_range = _parse_date_range(match.group(2), default_year=default_year)
         found_weeks[w] = date_range
 
     missing_weeks = set(range(1, 14)) - set(found_weeks.keys())
@@ -261,7 +263,7 @@ def parse_calendar_text(text: str, acadsem: str) -> dict[date, CalendarDay]:
 
     for period_type, pattern in period_patterns:
         for match in re.finditer(pattern, text, re.IGNORECASE):
-            p_start, p_end = _parse_date_range(match.group(1), default_year=year)
+            p_start, p_end = _parse_date_range(match.group(1), default_year=default_year)
             cur = p_start
             while cur <= p_end:
                 wk = cur.strftime("%a").upper()
@@ -278,15 +280,18 @@ def parse_calendar_text(text: str, acadsem: str) -> dict[date, CalendarDay]:
 
 
 def extract_pdf_text(path: Path, acadsem: str) -> str:
-    reader = pypdf.PdfReader(str(path))
-    pages_text: list[str] = []
-    for page in reader.pages:
-        extracted = page.extract_text()
-        if extracted:
-            pages_text.append(extracted)
-    text = "\n".join(pages_text)
-    if is_usable_calendar_text(text, acadsem):
-        return text
+    try:
+        reader = pypdf.PdfReader(str(path))
+        pages_text: list[str] = []
+        for page in reader.pages:
+            extracted = page.extract_text()
+            if extracted:
+                pages_text.append(extracted)
+        text = "\n".join(pages_text)
+        if is_usable_calendar_text(text, acadsem):
+            return text
+    except (pypdf.errors.PyPdfError, OSError) as exc:
+        logger.warning("pypdf extraction failed, falling back to OCR: %s", exc)
 
     pdftoppm_bin = shutil.which("pdftoppm")
     tesseract_bin = shutil.which("tesseract")
