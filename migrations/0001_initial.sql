@@ -99,5 +99,8 @@ CREATE TABLE occupancy_sources (
 
 CREATE INDEX idx_calendar_date ON calendar_days(dataset_id, date);
 CREATE INDEX idx_venue_alias ON venue_aliases(dataset_id, timetable_code);
+CREATE INDEX idx_venue_alias_venue ON venue_aliases(dataset_id, venue_id);
 CREATE INDEX idx_occupancy_lookup
   ON occupancy_blocks(dataset_id, venue_id, day, start_minute, end_minute);
+CREATE INDEX idx_occupancy_source_class
+  ON occupancy_sources(dataset_id, class_fingerprint);
