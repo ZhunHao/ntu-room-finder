@@ -1,10 +1,4 @@
 venue_id,timetable_venue,title,identifier,building_name,floor_name,lat,lng,venue_type,source_type_names,description,review_status,review_notes
-poi_1c72022386bf31da,,Forum 1 (NEC),NEC-02-F1,,,1.35115439,103.68798377,lecture_theatre,Lecture Theatre,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
-poi_8cc07aa3dbd98196,,Forum 2 (NEC),NEC-02-F2,,,1.35127857,103.6876158,lecture_theatre,Lecture Theatre,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
-poi_5a6a958cad05fabd,,Lecture Theatre 1 (NEC),NEC-03-LT1,,,1.35141586,103.68778508,lecture_theatre,Lecture Theatre,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
-poi_331de8e912b25e9d,,Lecture Theatre 2 (NEC),NEC-03-LT2,,,1.35137817,103.68782077,lecture_theatre,Lecture Theatre,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
-poi_073eda26e3acb6db,,Lecture Theatre 3 (NEC),NEC-03-LT3,,,1.35134343,103.68787525,lecture_theatre,Lecture Theatre,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
-poi_c4975002ff97f281,,Lecture Theatre 4 (NEC),NEC-03-LT4,,,1.3513633,103.68795866,lecture_theatre,Lecture Theatre,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
 poi_01af77fd2721f28a,,LT1 (NIE),NIE-01-LT1,,,1.34929337,103.67842727,lecture_theatre,Lecture Theatre,"1 Nanyang Walk, Singapore 637616",needs_review,missing building; missing floor
 poi_e28b47bcc22929f7,,LT19A (NS),,,,1.34615406,103.68046126,lecture_theatre,Lecture Theatre,,needs_review,missing identifier; missing building; missing floor
 poi_5c35325c1c9dc711,,LT2A (NS),LT2A-01-01,,,1.34661771,103.68136239,lecture_theatre,Lecture Theatre,"65 Nanyang Dr, Singapore 637460",needs_review,missing building; missing floor
@@ -16,12 +10,8 @@ poi_ff401b4dbb1f03b4,,LT701 (NTU@one-north),,,,1.30365302,103.78958995,lecture_t
 poi_668efe12e2d966b0,,LT702 (NTU@one-north),,,,1.30369767,103.78966832,lecture_theatre,Lecture Theatre,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
 poi_584f2405361e2fe5,,LT801 (NTU@one-north),,,,1.30374014,103.78953478,lecture_theatre,Lecture Theatre,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
 poi_6f6667121f84beab,,LT802 (NTU@one-north),,,,1.30378041,103.78961491,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
-poi_fbe597adf78af58c,,Seminar Room 1 (NEC),NEC-02-SR1,,,1.35137277,103.68763086,seminar_room,Seminar Room,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
 poi_b811e45e42006770,,Seminar Room 1 (NYH),NYH-02-09,,,1.349771,103.68673906,seminar_room,Seminar Room,"12 Nanyang Hill, Singapore 637663",needs_review,missing building; missing floor
-poi_f5e27bc56dc17939,,Seminar Room 2 (NEC),NEC-02-SR2,,,1.35141742,103.68764375,seminar_room,Seminar Room,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
 poi_a110b0c95e1340d1,,Seminar Room 2 (NYH),NYH-02-10,,,1.34973094,103.6867609,seminar_room,Seminar Room,"12 Nanyang Hill, Singapore 637663",needs_review,missing building; missing floor
-poi_d9ef4e5411034870,,Seminar Room 3 (NEC),NEC-04-SR3,,,1.35145028,103.68767558,seminar_room,Seminar Room,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
-poi_e353d1f6c22fbe82,,Seminar Room 4 (NEC),NEC-04-SR4,,,1.35145919,103.68771316,seminar_room,Seminar Room,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
 poi_4557b41f52c91b9f,,Seminar Room 606A (NTU@one-north),,,,1.30369927,103.78987531,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
 poi_49d3b53538ed25ff,,Seminar Room 703 (NTU@one-north),,,,1.30373488,103.78975152,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
 poi_961eb526ef432a73,,Seminar Room 704 (NTU@one-north),,,,1.30377516,103.78981763,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor

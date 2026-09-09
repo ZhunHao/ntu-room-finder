@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-08T14:10:47.639941+00:00",
+  "generated_at": "2026-09-09T03:31:04.107657+00:00",
   "sources": {
     "ntu_pois_titled.csv": {
       "sha256": "783b4ebd3bb1c62ef7bfe0a4554425cfe041274f008803f0007e00c71378d4ae",
@@ -69,7 +69,7 @@
     }
   },
   "venues": {
-    "included_records": 399,
+    "included_records": 389,
     "selection_types": [
       "Lecture Theatre",
       "Seminar Room",
@@ -77,15 +77,15 @@
       "Tutorial Room Plus"
     ],
     "typed_records_before_title_exclusions": 418,
-    "specialist_title_exclusions": 1,
+    "specialist_title_exclusions": 11,
     "repurposed_i_and_e_exclusions": 18,
     "review_status": {
-      "needs_review": 96,
+      "needs_review": 86,
       "ready_for_mapping": 303
     },
     "venue_types": {
-      "lecture_theatre": 73,
-      "seminar_room": 121,
+      "lecture_theatre": 67,
+      "seminar_room": 117,
       "tutorial_room": 205
     },
     "timetable_venue_is_intentionally_blank": true

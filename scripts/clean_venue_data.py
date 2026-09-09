@@ -182,6 +182,13 @@ def main() -> None:
         if "i&e" in row["title"].casefold():
             excluded_repurposed_title.append(row)
             continue
+        if (
+            "(nec)" in row["title"].casefold()
+            or row["identifier"].upper().startswith("NEC-")
+            or "nanyang executive centre" in row["title"].casefold()
+        ):
+            excluded_specialist_title.append(row)
+            continue
 
     candidate_rows = [
         row
