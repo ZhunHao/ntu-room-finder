@@ -27,6 +27,69 @@ async function insertDataset(datasetId: string): Promise<void> {
     .run();
 }
 
+async function insertVenue(datasetId: string): Promise<void> {
+  await env.DB.prepare(
+    `INSERT INTO venues (
+      dataset_id,
+      venue_id,
+      title,
+      lat,
+      lng,
+      venue_type,
+      source_type_names,
+      review_status
+    ) VALUES (?, 'venue-1', 'Venue 1', 1.3, 103.7, 'room', '[]', 'reviewed')`,
+  )
+    .bind(datasetId)
+    .run();
+}
+
+async function insertClassMeeting(datasetId: string): Promise<void> {
+  await env.DB.prepare(
+    `INSERT INTO class_meetings (
+      dataset_id,
+      fingerprint,
+      course_code,
+      class_index,
+      class_type,
+      class_group,
+      day,
+      start_minute,
+      end_minute,
+      week_mask,
+      timetable_code,
+      original_remark
+    ) VALUES (?, 'class-1', 'CZ1001', '10101', 'LEC', '1', 'MON', 480, 540, 1, 'TR+1', '')`,
+  )
+    .bind(datasetId)
+    .run();
+}
+
+async function insertOccupancyBlock(datasetId: string): Promise<void> {
+  await env.DB.prepare(
+    `INSERT INTO occupancy_blocks (
+      dataset_id,
+      fingerprint,
+      venue_id,
+      day,
+      start_minute,
+      end_minute,
+      week_mask
+    ) VALUES (?, 'occupancy-1', 'venue-1', 'MON', 480, 540, 1)`,
+  )
+    .bind(datasetId)
+    .run();
+}
+
+async function deleteDatasets(...datasetIds: string[]): Promise<void> {
+  await env.DB.prepare(
+    `DELETE FROM dataset_versions
+     WHERE dataset_id IN (${datasetIds.map(() => "?").join(", ")})`,
+  )
+    .bind(...datasetIds)
+    .run();
+}
+
 describe("versioned D1 schema", () => {
   it("seeds the active dataset state", async () => {
     const { results } = await env.DB.prepare(
@@ -96,26 +159,32 @@ describe("versioned D1 schema", () => {
     ).rejects.toThrow(/CHECK constraint failed/);
   });
 
+  it("rejects invalid calendar coverage statuses", async () => {
+    const datasetId = "schema-invalid-coverage";
+
+    try {
+      await insertDataset(datasetId);
+      await expect(
+        env.DB.prepare(
+          `INSERT INTO calendar_days (
+            dataset_id, date, weekday, teaching_week, period_type, coverage_status
+          ) VALUES (?, '2026-09-09', 'Wednesday', 5, 'teaching', 'partial')`,
+        )
+          .bind(datasetId)
+          .run(),
+      ).rejects.toThrow(/CHECK constraint failed/);
+    } finally {
+      await deleteDatasets(datasetId);
+    }
+  });
+
   it("rejects cross-dataset composite foreign keys", async () => {
     const venueDatasetId = "schema-fk-venue";
     const aliasDatasetId = "schema-fk-alias";
 
     await insertDataset(venueDatasetId);
     await insertDataset(aliasDatasetId);
-    await env.DB.prepare(
-      `INSERT INTO venues (
-        dataset_id,
-        venue_id,
-        title,
-        lat,
-        lng,
-        venue_type,
-        source_type_names,
-        review_status
-      ) VALUES (?, 'venue-1', 'Venue 1', 1.3, 103.7, 'room', '[]', 'reviewed')`,
-    )
-      .bind(venueDatasetId)
-      .run();
+    await insertVenue(venueDatasetId);
 
     try {
       await expect(
@@ -132,11 +201,74 @@ describe("versioned D1 schema", () => {
           .run(),
       ).rejects.toThrow(/FOREIGN KEY constraint failed/);
     } finally {
-      await env.DB.prepare(
-        "DELETE FROM dataset_versions WHERE dataset_id IN (?, ?)",
-      )
-        .bind(venueDatasetId, aliasDatasetId)
-        .run();
+      await deleteDatasets(venueDatasetId, aliasDatasetId);
+    }
+  });
+
+  it("rejects occupancy blocks scoped to another dataset's venue", async () => {
+    const venueDatasetId = "schema-block-venue";
+    const blockDatasetId = "schema-block-owner";
+
+    try {
+      await insertDataset(venueDatasetId);
+      await insertDataset(blockDatasetId);
+      await insertVenue(venueDatasetId);
+
+      await expect(insertOccupancyBlock(blockDatasetId)).rejects.toThrow(
+        /FOREIGN KEY constraint failed/,
+      );
+    } finally {
+      await deleteDatasets(venueDatasetId, blockDatasetId);
+    }
+  });
+
+  it("rejects occupancy sources scoped to another dataset's block", async () => {
+    const blockDatasetId = "schema-source-block";
+    const sourceDatasetId = "schema-source-block-owner";
+
+    try {
+      await insertDataset(blockDatasetId);
+      await insertDataset(sourceDatasetId);
+      await insertVenue(blockDatasetId);
+      await insertOccupancyBlock(blockDatasetId);
+      await insertClassMeeting(sourceDatasetId);
+
+      await expect(
+        env.DB.prepare(
+          `INSERT INTO occupancy_sources (
+            dataset_id, occupancy_fingerprint, class_fingerprint
+          ) VALUES (?, 'occupancy-1', 'class-1')`,
+        )
+          .bind(sourceDatasetId)
+          .run(),
+      ).rejects.toThrow(/FOREIGN KEY constraint failed/);
+    } finally {
+      await deleteDatasets(blockDatasetId, sourceDatasetId);
+    }
+  });
+
+  it("rejects occupancy sources scoped to another dataset's class", async () => {
+    const classDatasetId = "schema-source-class";
+    const sourceDatasetId = "schema-source-class-owner";
+
+    try {
+      await insertDataset(classDatasetId);
+      await insertDataset(sourceDatasetId);
+      await insertClassMeeting(classDatasetId);
+      await insertVenue(sourceDatasetId);
+      await insertOccupancyBlock(sourceDatasetId);
+
+      await expect(
+        env.DB.prepare(
+          `INSERT INTO occupancy_sources (
+            dataset_id, occupancy_fingerprint, class_fingerprint
+          ) VALUES (?, 'occupancy-1', 'class-1')`,
+        )
+          .bind(sourceDatasetId)
+          .run(),
+      ).rejects.toThrow(/FOREIGN KEY constraint failed/);
+    } finally {
+      await deleteDatasets(classDatasetId, sourceDatasetId);
     }
   });
 
@@ -144,6 +276,9 @@ describe("versioned D1 schema", () => {
     const datasetId = "schema-cascade";
 
     await insertDataset(datasetId);
+    await insertVenue(datasetId);
+    await insertClassMeeting(datasetId);
+    await insertOccupancyBlock(datasetId);
     await env.DB.batch([
       env.DB.prepare(
         `INSERT INTO calendar_days (
@@ -151,48 +286,9 @@ describe("versioned D1 schema", () => {
         ) VALUES (?, '2026-09-09', 'Wednesday', 5, 'teaching', 'supported')`,
       ).bind(datasetId),
       env.DB.prepare(
-        `INSERT INTO venues (
-          dataset_id,
-          venue_id,
-          title,
-          lat,
-          lng,
-          venue_type,
-          source_type_names,
-          review_status
-        ) VALUES (?, 'venue-1', 'Venue 1', 1.3, 103.7, 'room', '[]', 'reviewed')`,
-      ).bind(datasetId),
-      env.DB.prepare(
         `INSERT INTO venue_aliases (
           dataset_id, timetable_code, venue_id, match_method, confirmation_note
         ) VALUES (?, 'TR+1', 'venue-1', 'exact', 'fixture')`,
-      ).bind(datasetId),
-      env.DB.prepare(
-        `INSERT INTO class_meetings (
-          dataset_id,
-          fingerprint,
-          course_code,
-          class_index,
-          class_type,
-          class_group,
-          day,
-          start_minute,
-          end_minute,
-          week_mask,
-          timetable_code,
-          original_remark
-        ) VALUES (?, 'class-1', 'CZ1001', '10101', 'LEC', '1', 'MON', 480, 540, 1, 'TR+1', '')`,
-      ).bind(datasetId),
-      env.DB.prepare(
-        `INSERT INTO occupancy_blocks (
-          dataset_id,
-          fingerprint,
-          venue_id,
-          day,
-          start_minute,
-          end_minute,
-          week_mask
-        ) VALUES (?, 'occupancy-1', 'venue-1', 'MON', 480, 540, 1)`,
       ).bind(datasetId),
       env.DB.prepare(
         `INSERT INTO occupancy_sources (
