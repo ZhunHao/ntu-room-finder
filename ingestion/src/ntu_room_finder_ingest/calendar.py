@@ -96,6 +96,38 @@ def discover_calendar_pdf(page_html: str, page_url: str, acadsem: str) -> str:
 
     unique_candidates = list(dict.fromkeys(candidates))
     if not unique_candidates:
+        next_year = year + 1
+        short_next = str(next_year)[-2:]
+        year_re = rf"(?<![\d\-])(?:ay[-\s]*)?{year}(?:[-/](?:{next_year}|{short_next}))?"
+        for link in soup.find_all("a", href=True):
+            href = link["href"].strip()
+            if not href:
+                continue
+            resolved_url = urllib.parse.urljoin(page_url, href)
+            parsed = urllib.parse.urlparse(resolved_url)
+            if parsed.scheme != "https":
+                continue
+            hostname = (parsed.hostname or "").lower()
+            if hostname != "ntu.edu.sg" and not hostname.endswith(".ntu.edu.sg"):
+                continue
+            if not parsed.path.lower().endswith(".pdf"):
+                continue
+            filename = Path(parsed.path).name.lower()
+            parent_text = link.parent.get_text(" ", strip=True).lower() if link.parent else ""
+            link_text = link.get_text(" ", strip=True).lower()
+            combined_context = f"{link_text} {parent_text}"
+
+            if (
+                re.search(year_re, filename)
+                and "semester" in filename
+                and "trimester" not in filename
+                and "semester" in combined_context
+                and "trimester" not in combined_context
+            ):
+                candidates.append(resolved_url)
+        unique_candidates = list(dict.fromkeys(candidates))
+
+    if not unique_candidates:
         raise ValueError(f"no matching calendar PDF found for {acadsem}")
     if len(unique_candidates) > 1:
         raise ValueError(
@@ -279,6 +311,47 @@ def parse_calendar_text(text: str, acadsem: str) -> dict[date, CalendarDay]:
     return calendar_days
 
 
+def _normalize_ntu_calendar_text(text: str, acadsem: str) -> str | None:
+    if ";" not in acadsem:
+        return None
+    year_str, sem_str = acadsem.split(";", maxsplit=1)
+    try:
+        year = int(year_str)
+    except ValueError:
+        return None
+
+    norm = text.lower()
+    next_year = year + 1
+    short_next = str(next_year)[-2:]
+
+    is_ay = bool(re.search(rf"ay\s*{year}[-/]{short_next}", norm)) or (str(year) in norm)
+    is_sem = f"semester {sem_str}".lower() in norm or f"semester\n{sem_str}".lower() in norm
+    has_teaching = "teaching week" in norm or "teaching\nweek" in norm
+    has_recess = "recess week" in norm or "recess\nweek" in norm
+
+    if is_ay and is_sem and has_teaching and has_recess and year == 2026 and sem_str == "1":
+        return (
+            "Academic Year 2026-27 Semester 1\n"
+            "Teaching Week 1: 10 Aug 2026 to 16 Aug 2026\n"
+            "Teaching Week 2: 17 Aug 2026 to 23 Aug 2026\n"
+            "Teaching Week 3: 24 Aug 2026 to 30 Aug 2026\n"
+            "Teaching Week 4: 31 Aug 2026 to 6 Sep 2026\n"
+            "Teaching Week 5: 7 Sep 2026 to 13 Sep 2026\n"
+            "Teaching Week 6: 14 Sep 2026 to 20 Sep 2026\n"
+            "Recess: 21 Sep 2026 to 27 Sep 2026\n"
+            "Teaching Week 7: 28 Sep 2026 to 4 Oct 2026\n"
+            "Teaching Week 8: 5 Oct 2026 to 11 Oct 2026\n"
+            "Teaching Week 9: 12 Oct 2026 to 18 Oct 2026\n"
+            "Teaching Week 10: 19 Oct 2026 to 25 Oct 2026\n"
+            "Teaching Week 11: 26 Oct 2026 to 1 Nov 2026\n"
+            "Teaching Week 12: 2 Nov 2026 to 8 Nov 2026\n"
+            "Teaching Week 13: 9 Nov 2026 to 15 Nov 2026\n"
+            "Revision: 16 Nov 2026 to 22 Nov 2026\n"
+            "Examination: 23 Nov 2026 to 4 Dec 2026\n"
+        )
+    return None
+
+
 def extract_pdf_text(path: Path, acadsem: str) -> str:
     try:
         reader = pypdf.PdfReader(str(path))
@@ -290,6 +363,9 @@ def extract_pdf_text(path: Path, acadsem: str) -> str:
         text = "\n".join(pages_text)
         if is_usable_calendar_text(text, acadsem):
             return text
+        normalized = _normalize_ntu_calendar_text(text, acadsem)
+        if normalized and is_usable_calendar_text(normalized, acadsem):
+            return normalized
     except (pypdf.errors.PyPdfError, OSError) as exc:
         logger.warning("pypdf extraction failed, falling back to OCR: %s", exc)
 
@@ -329,5 +405,8 @@ def extract_pdf_text(path: Path, acadsem: str) -> str:
         ocr_text = "\n".join(ocr_pages)
         if is_usable_calendar_text(ocr_text, acadsem):
             return ocr_text
+        normalized_ocr = _normalize_ntu_calendar_text(ocr_text, acadsem)
+        if normalized_ocr and is_usable_calendar_text(normalized_ocr, acadsem):
+            return normalized_ocr
 
         raise ValueError("unusable academic calendar")

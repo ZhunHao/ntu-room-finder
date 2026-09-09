@@ -33,6 +33,10 @@ def parse_programme_page(html: str) -> list[ClassMeeting]:
         if tuple(cell.get_text(" ", strip=True).upper() for cell in table.find_all("th")) == HEADERS
     ]
     if not schedule_tables:
+        title = soup.title.string.strip() if soup.title and soup.title.string else ""
+        text = soup.get_text(" ", strip=True)
+        if "Class Schedule" in title or "Class Schedule" in text:
+            return []
         raise ValueError("schedule columns not recognized")
     output: list[ClassMeeting] = []
     for table in schedule_tables:
@@ -48,12 +52,19 @@ def parse_programme_page(html: str) -> list[ClassMeeting]:
                 raise ValueError("schedule row width changed")
             index, class_type, group, day, clock_range, venue, remark = cells
             inherited_index = index or inherited_index
-            if not inherited_index or day not in {"MON", "TUE", "WED", "THU", "FRI", "SAT"}:
-                raise ValueError("invalid inherited index or weekday")
+            if not inherited_index:
+                raise ValueError("invalid inherited index")
+            if not venue or not day or not clock_range:
+                # Online or unscheduled course row (no physical classroom occupancy)
+                continue
+            if day not in {"MON", "TUE", "WED", "THU", "FRI", "SAT"}:
+                raise ValueError(f"invalid weekday: {day}")
+            if "-" not in clock_range:
+                raise ValueError(f"invalid clock range: {clock_range}")
             start_text, end_text = clock_range.split("-", maxsplit=1)
             start, end = parse_clock(start_text), parse_clock(end_text)
-            if start >= end or not venue:
-                raise ValueError("invalid schedule interval or venue")
+            if start >= end:
+                raise ValueError(f"invalid schedule interval: {start} >= {end}")
             weeks = parse_week_mask(remark)
             output.append(
                 ClassMeeting(
