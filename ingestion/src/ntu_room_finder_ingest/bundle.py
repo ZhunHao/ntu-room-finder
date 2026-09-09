@@ -263,6 +263,8 @@ def _check_bundle_rules(
         if vid in seen_venues:
             errors.append(f"duplicate venue_id: {vid}")
         seen_venues.add(vid)
+    if not venues:
+        errors.append("zero mapped venues in bundle")
 
     # 3. Aliases checks
     seen_aliases: set[str] = set()
@@ -293,6 +295,8 @@ def _check_bundle_rules(
         seen_blocks.add(fp)
         if b["venue_id"] not in seen_venues:
             errors.append(f"broken venue link in block {fp} -> {b['venue_id']}")
+    if not occupancy_blocks:
+        errors.append("zero occupancy blocks in bundle")
 
     # 6. Occupancy sources checks
     seen_sources: set[tuple[str, str]] = set()

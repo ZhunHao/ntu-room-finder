@@ -150,6 +150,7 @@ def run_build(args: argparse.Namespace) -> int:
     raw_dir = Path(args.raw_dir) if args.raw_dir else out_dir / "raw"
 
     delay_seconds = getattr(args, "delay_seconds", 0.75)
+    jitter = None if delay_seconds > 0 else (lambda: 0.0)
     crawl_results = asyncio.run(
         crawl_all(
             acadsem=acadsem,
@@ -157,7 +158,7 @@ def run_build(args: argparse.Namespace) -> int:
             checkpoint=checkpoint,
             raw_dir=raw_dir,
             delay_seconds=delay_seconds,
-            jitter=lambda: 0.0,
+            jitter=jitter,
         )
     )
 
