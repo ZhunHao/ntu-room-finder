@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { ApiError } from "../errors";
 
 export type ActiveDataset = {
@@ -6,14 +7,14 @@ export type ActiveDataset = {
   sourceTimestamp: string;
 };
 
-type ActiveDatasetRow = {
-  dataset_id: string;
-  acadsem: string;
-  source_timestamp: string;
-};
+const activeDatasetRowSchema = z.object({
+  dataset_id: z.string(),
+  acadsem: z.string(),
+  source_timestamp: z.string(),
+});
 
 export async function getActiveDataset(db: D1Database): Promise<ActiveDataset> {
-  const row = await db
+  const rawRow = await db
     .prepare(
       `SELECT
         dataset_versions.dataset_id,
@@ -25,15 +26,17 @@ export async function getActiveDataset(db: D1Database): Promise<ActiveDataset> {
        AND dataset_versions.state = 'active'
       WHERE app_state.key = 'active_dataset_id'`,
     )
-    .first<ActiveDatasetRow>();
+    .first();
 
-  if (row === null) {
+  if (rawRow === null) {
     throw new ApiError(
       503,
       "DATASET_UNAVAILABLE",
       "No active room dataset is available",
     );
   }
+
+  const row = activeDatasetRowSchema.parse(rawRow);
 
   return {
     datasetId: row.dataset_id,
