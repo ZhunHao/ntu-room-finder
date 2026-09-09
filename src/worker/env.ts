@@ -1,3 +1,1 @@
-export type Bindings = {
-  DB: D1Database;
-};
+export type Bindings = Pick<Env, "DB">;
