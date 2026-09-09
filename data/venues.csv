@@ -1,0 +1,400 @@
+venue_id,timetable_venue,title,identifier,building_name,floor_name,lat,lng,venue_type,source_type_names,description,review_status,review_notes
+poi_1c72022386bf31da,,Forum 1 (NEC),NEC-02-F1,,,1.35115439,103.68798377,lecture_theatre,Lecture Theatre,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
+poi_8cc07aa3dbd98196,,Forum 2 (NEC),NEC-02-F2,,,1.35127857,103.6876158,lecture_theatre,Lecture Theatre,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
+poi_5a6a958cad05fabd,,Lecture Theatre 1 (NEC),NEC-03-LT1,,,1.35141586,103.68778508,lecture_theatre,Lecture Theatre,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
+poi_331de8e912b25e9d,,Lecture Theatre 2 (NEC),NEC-03-LT2,,,1.35137817,103.68782077,lecture_theatre,Lecture Theatre,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
+poi_073eda26e3acb6db,,Lecture Theatre 3 (NEC),NEC-03-LT3,,,1.35134343,103.68787525,lecture_theatre,Lecture Theatre,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
+poi_c4975002ff97f281,,Lecture Theatre 4 (NEC),NEC-03-LT4,,,1.3513633,103.68795866,lecture_theatre,Lecture Theatre,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
+poi_01af77fd2721f28a,,LT1 (NIE),NIE-01-LT1,,,1.34929337,103.67842727,lecture_theatre,Lecture Theatre,"1 Nanyang Walk, Singapore 637616",needs_review,missing building; missing floor
+poi_e28b47bcc22929f7,,LT19A (NS),,,,1.34615406,103.68046126,lecture_theatre,Lecture Theatre,,needs_review,missing identifier; missing building; missing floor
+poi_5c35325c1c9dc711,,LT2A (NS),LT2A-01-01,,,1.34661771,103.68136239,lecture_theatre,Lecture Theatre,"65 Nanyang Dr, Singapore 637460",needs_review,missing building; missing floor
+poi_5dbc88198be214ec,,LT301 (NTU@one-north),,,,1.30349774,103.7896868,lecture_theatre,Lecture Theatre,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_2c44231c1f4f2fff,,LT601 (NTU@one-north),,,,1.30357248,103.78963942,lecture_theatre,Lecture Theatre,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_0e86c923060ecec0,,LT602 (NTU@one-north),,,,1.30361538,103.78971211,lecture_theatre,Lecture Theatre,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_b654f2a16b01245e,,LT606 (NTU@one-north),,,,1.30365171,103.78979837,lecture_theatre,Lecture Theatre,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_ff401b4dbb1f03b4,,LT701 (NTU@one-north),,,,1.30365302,103.78958995,lecture_theatre,Lecture Theatre,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_668efe12e2d966b0,,LT702 (NTU@one-north),,,,1.30369767,103.78966832,lecture_theatre,Lecture Theatre,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_584f2405361e2fe5,,LT801 (NTU@one-north),,,,1.30374014,103.78953478,lecture_theatre,Lecture Theatre,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_6f6667121f84beab,,LT802 (NTU@one-north),,,,1.30378041,103.78961491,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_fbe597adf78af58c,,Seminar Room 1 (NEC),NEC-02-SR1,,,1.35137277,103.68763086,seminar_room,Seminar Room,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
+poi_b811e45e42006770,,Seminar Room 1 (NYH),NYH-02-09,,,1.349771,103.68673906,seminar_room,Seminar Room,"12 Nanyang Hill, Singapore 637663",needs_review,missing building; missing floor
+poi_f5e27bc56dc17939,,Seminar Room 2 (NEC),NEC-02-SR2,,,1.35141742,103.68764375,seminar_room,Seminar Room,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
+poi_a110b0c95e1340d1,,Seminar Room 2 (NYH),NYH-02-10,,,1.34973094,103.6867609,seminar_room,Seminar Room,"12 Nanyang Hill, Singapore 637663",needs_review,missing building; missing floor
+poi_d9ef4e5411034870,,Seminar Room 3 (NEC),NEC-04-SR3,,,1.35145028,103.68767558,seminar_room,Seminar Room,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
+poi_e353d1f6c22fbe82,,Seminar Room 4 (NEC),NEC-04-SR4,,,1.35145919,103.68771316,seminar_room,Seminar Room,60 Nanyang View Singapore 639673,needs_review,missing building; missing floor
+poi_4557b41f52c91b9f,,Seminar Room 606A (NTU@one-north),,,,1.30369927,103.78987531,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_49d3b53538ed25ff,,Seminar Room 703 (NTU@one-north),,,,1.30373488,103.78975152,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_961eb526ef432a73,,Seminar Room 704 (NTU@one-north),,,,1.30377516,103.78981763,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_c8974a494ab26a4f,,Seminar Room 706 (NTU@one-north),,,,1.30381543,103.78989382,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_684e7def107bdd4b,,Seminar Room 706A (NTU@one-north),,,,1.30384344,103.78995425,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_59f3f1827c55f413,,Seminar Room 708 (NTU@one-north),,,,1.30395584,103.79018608,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_53ba23d38b2825cf,,Seminar Room 803 (NTU@one-north),,,,1.30381718,103.78969503,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_d318bec9e7673b93,,Seminar Room 804 (NTU@one-north),,,,1.30386358,103.78977385,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_877ed930129974ec,,Seminar Room 901 (NTU@one-north),,,,1.30383321,103.78947843,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_f80ff637cec25b91,,Seminar Room 902 (NTU@one-north),,,,1.30387756,103.78956197,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_5c59ab855756a2d2,,Seminar Room 903 (NTU@one-north),,,,1.30391961,103.78964148,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_a4aa8090ae3f698a,,Seminar Room 904 (NTU@one-north),,,,1.30395532,103.78971234,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_2d69469f5cd78ecb,,Seminar Room 906 (NTU@one-north),,,,1.30399841,103.78979749,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_58026d8bb2109be6,,Seminar Room 906A (NTU@one-north),,,,1.30403474,103.7898785,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_fb184955d8f47492,,Seminar Room 911 (NTU@one-north),,,,1.30413403,103.79011351,seminar_room,Seminar Room,"11 Slim Barracks Rise, Singapore 138664",needs_review,missing identifier; missing building; missing floor
+poi_e3460a393034dd76,,Seminar Rooms (CSB),,,,1.32170869,103.8490611,seminar_room,Seminar Room,"11 Mandalay Road, Singapore 308232",needs_review,missing identifier; missing building; missing floor
+poi_92bef97d34b5e761,,Theatre (NIC),NIC-03-20/21,,,1.3481826,103.68179059,lecture_theatre,Lecture Theatre,"71 Nanyang Dr, Singapore 638075",needs_review,missing building; missing floor
+poi_7d715f8a466f0855,,CBE-LT (N1.2),N1.2-B2-01,Block N1.2 - School of Chemical and Biomedical Engineering (SCBE - CBE),B2,1.34551874,103.67951879,lecture_theatre,Lecture Theatre,"62 Nanyang Dr, Singapore 637459",ready_for_mapping,
+poi_8b44a1cb65b569a1,,Seminar Room 1 (N1.2),N1.2-B3-14,Block N1.2 - School of Chemical and Biomedical Engineering (SCBE - CBE),B3,1.34558539,103.67869241,seminar_room,Seminar Room,,ready_for_mapping,
+poi_5380d107a3ce9085,,Seminar Room 2 (N1.2),N1.2-B3-02,Block N1.2 - School of Chemical and Biomedical Engineering (SCBE - CBE),B3,1.34544411,103.67952518,seminar_room,Seminar Room,,ready_for_mapping,
+poi_8668d27f8275a3be,,Seminar Room 3 (N1.2),N1.2-B3-18,Block N1.2 - School of Chemical and Biomedical Engineering (SCBE - CBE),B3,1.34545335,103.67878744,seminar_room,Seminar Room,,ready_for_mapping,
+poi_485860f6f3786fa8,,LT19 (N2),N2-B2A-01,Block N2 (Asian School of the Environment),B2,1.3466236,103.68035261,lecture_theatre,Lecture Theatre,"76 Nanyang Dr, Singapore 637331",ready_for_mapping,
+poi_344ea5ea32d8e252,,LT20 (N2),N2-B2A-04,Block N2 (Asian School of the Environment),B2,1.34662338,103.68017257,lecture_theatre,Lecture Theatre,"76 Nanyang Dr, Singapore 637331",ready_for_mapping,
+poi_38fe70be7799fc77,,Tutorial Room + 43 (N2),N2-B2A-05,Block N2 (Asian School of the Environment),B2,1.34658737,103.68003603,tutorial_room,Tutorial Room Plus,"76 Nanyang Dr, Singapore 637331",ready_for_mapping,
+poi_b963551d0fed2e95,,Tutorial Room + 44 (N2),N2-B2A-06,Block N2 (Asian School of the Environment),B2,1.34665955,103.68003592,tutorial_room,Tutorial Room Plus,"76 Nanyang Dr, Singapore 637331",ready_for_mapping,
+poi_2cd6263aebc81a2f,,NTU MAE Leadership Development Programme Room (N3),N3-01C-22,Block N3,1,1.34703961,103.68292823,tutorial_room,Tutorial Room,"50 Nanyang Ave, Nanyang Ave, 639798",ready_for_mapping,
+poi_cce912c1866b023b,,EEE Executive Seminar Room (S2.2),S2.2-B2-53,Block S2.2,B2,1.34325368,103.68077986,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_589705f057cf7fdc,,Executive Seminar Room 1 (S3.1),S3.1-B1-01,Block S3.1,B1,1.34459369,103.68277721,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_03ccd3faa6b4b087,,Executive Seminar Room 10 (S3.1),S3.1-B2-10/11,Block S3.1,B2,1.34448552,103.68300889,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_7d1e7d1a51e87a52,,Executive Seminar Room 11 (S3.1),S3.1-B1-09/10,Block S3.1,B1,1.3445481,103.68297966,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_4d5a49d8e8ad9b82,,Executive Seminar Room 2 (S3.1),S3.1-B1-02/03,Block S3.1,B1,1.34451569,103.68285454,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_6311734614de3ba5,,Executive Seminar Room 3 (S3.1),S3.1-B1-04/05,Block S3.1,B1,1.34442278,103.68294653,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_805d00b9a119b3b0,,Executive Seminar Room 4 (S3.1),S3.1-B1-06,Block S3.1,B1,1.34434528,103.68302333,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_c5532b6d61751e6b,,Executive Seminar Room 5 (S3.1),S3.1-B1-07,Block S3.1,B1,1.34467212,103.68285639,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_2fb7b8a977f0ba25,,Executive Seminar Room 6 (S3.1),S3.1-B1-08,Block S3.1,B1,1.34460954,103.68291847,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_d01770db6503bca0,,Executive Seminar Room 7 (S3.1),S3.1-B1-11,Block S3.1,B1,1.34448634,103.68304054,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_e16b290819332e8b,,Executive Seminar Room 8 (S3.1),S3.1-B2-07,Block S3.1,B2,1.34465485,103.68284059,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_3aea9c81db3aa4a1,,Executive Seminar Room 9 (S3.1),S3.1-B2-08/09,Block S3.1,B2,1.34457734,103.68291801,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_f93b675c189a0a75,,Seminar Rooms 1-4 (S3.1),S3.1-B3-01,Block S3.1,B3,1.34434065,103.68300867,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_cba3ccd68e45d060,,Seminar Room 1 (S4),S4-B5-04,Block S4,B5,1.34426341,103.6822632,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_311c21d033d2fbed,,Seminar Room 1 - NBS (S4),S4-B2A-01,Block S4,B2,1.34391158,103.68166644,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_7924b075b32092c9,,Seminar Room 10 - NBS (S4),S4-B2B-21,Block S4,B2,1.34422144,103.68208763,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_28f41dff1fe2ec97,,Seminar Room 11 - NBS (S4),S4-B2B-24,Block S4,B2,1.3443526,103.68211173,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_64df942132928c09,,Seminar Room 12 - NBS (S4),S4-B2B-25,Block S4,B2,1.34429207,103.68215902,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_816a22fbbbaaf80a,,Seminar Room 13- NBS (S4),S4-B2B-28,Block S4,B2,1.3444187,103.68217919,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_9358f3184f1ad172,,Seminar Room 14 - NBS (S4),S4-B2B-30,Block S4,B2,1.34436312,103.68223025,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_bd140da0b05e80aa,,Seminar Room 15 - NBS (S4),S4-B2B-31,Block S4,B2,1.34449041,103.68225087,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_f7674d6bb106fe45,,Seminar Room 16 - NBS (S4),S4-B2B-32,Block S4,B2,1.34443623,103.68230451,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_7de795b88536b35c,,Seminar Room 17 - NBS (S4),S4-B2C-42,Block S4,B2,1.34473595,103.68249982,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_c8b88d09d1e0947b,,Seminar Room 18 - NBS (S4),S4-B2C-43,Block S4,B2,1.34468294,103.68255234,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_972af0780497893d,,Seminar Room 19 - NBS (S4),S4-B2C-49,Block S4,B2,1.34485825,103.68262314,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_65549675a2ca864a,,Seminar Room 2 (S4),S4-B5-05,Block S4,B5,1.34436015,103.68235998,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_4fa53278e0679a84,,Seminar Room 2 - NBS (S4),S4-B2A-02,Block S4,B2,1.34385741,103.68172023,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_016da6e09861ffbf,,Seminar Room 20 - NBS (S4),S4-B2C-50,Block S4,B2,1.34480508,103.68267581,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_1b7798c4666dc53e,,Seminar Room 23 - NBS (S4),S4-B1A-06,Block S4,B1,1.34412331,103.68186697,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_c3387ff4a5fdd1e9,,Seminar Room 24 - NBS (S4),S4-B1A-08,Block S4,B1,1.34403215,103.68177498,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_38dce5da90b03add,,Seminar Room 3 - NBS (S4),S4-B2A-06,Block S4,B2,1.34398074,103.68173623,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_6d1bbb3c38d329ca,,Seminar Room 4 - NBS (S4),S4-B2A-07,Block S4,B2,1.3439265,103.68179,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_0b93364b1f0badc6,,Seminar Room 5 - NBS (S4),S4-B2A-10,Block S4,B2,1.34405141,103.6818081,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_c6e9c51bd269c0d0,,Seminar Room 6 - NBS (S4),S4-B2A-11,Block S4,B2,1.34399767,103.68186132,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_10a3e413e33c8b66,,Seminar Room 7 - NBS (S4),S4-B2A-13,Block S4,B2,1.34412412,103.68188101,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_1166c5ee1af6a8dc,,Seminar Room 8 - NBS (S4),S4-B2A-14,Block S4,B2,1.34406978,103.6819346,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_da1e2db2cb43d3a9,,Seminar Room 9 - NBS (S4),S4-B2B-20,Block S4,B2,1.34428519,103.68204358,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_ab96a689f3b6e566,,SFR Function Room (S4),S4-B5A-FR,Block S4,B5,1.34419178,103.68207875,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_c29d7add7496e603,,Tutorial Room + 151 (S4),S4-B2C-36,Block S4,B2,1.34463607,103.68239939,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_b61c50d64237692f,,Tutorial Room + 152 (S4),S4-B2C-38,Block S4,B2,1.34458345,103.68245154,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_c4d298c9061a2bb3,,Tutorial Room + 153 (S4),S4-B2C-39,Block S4,B2,1.34467797,103.68244082,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_10baa76dbf2ba5a2,,Tutorial Room + 154 (S4),S4-B2C-41,Block S4,B2,1.34462441,103.68249384,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_0f873b7be108dc2e,,Tutorial Room + 159 (S4),S4-B2C-46,Block S4,B2,1.34479623,103.68256137,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_6f6058c139dae140,,Tutorial Room + 160 (S4),S4-B2C-48,Block S4,B2,1.3447439,103.68261323,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_739e995b9859ebec,,Tutorial Room + 165 (S4),S4-B2C-53,Block S4,B2,1.34491604,103.68268244,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_e476b00384cae911,,Tutorial Room + 166 (S4),S4-B2C-55,Block S4,B2,1.34486345,103.682734,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_2751f1cc041e16ad,,PhD Room (NBS) (S3),,Nanyang Business School (S3),B1,1.34422198,103.68326312,tutorial_room,Tutorial Room,,needs_review,missing identifier; duplicate title
+poi_666e0e2059ab896e,,PhD Room (NBS) (S3),,Nanyang Business School (S3),B1,1.34403973,103.6830791,tutorial_room,Tutorial Room,,needs_review,missing identifier; duplicate title
+poi_e943c2d978c4758d,,Seminar Room 1 - NBS (S3),S3-B3B-36,Nanyang Business School (S3),B3,1.34370632,103.68269532,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_7f562a9063bda231,,Seminar Room 10 - NBS (S3),S3-B4C-11,Nanyang Business School (S3),B4,1.3440439,103.68313792,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_38091339f7bac5cd,,Seminar Room 2 - NBS (S3),S3-B3B-37,Nanyang Business School (S3),B3,1.34378192,103.68277173,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_fdce0b595a18322e,,Seminar Room 3 - NBS (S3),S3-B3B-38,Nanyang Business School (S3),B3,1.34385875,103.68284921,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_b1572f048adc62f8,,Seminar Room 4 - NBS (S3),S3-B3B-40,Nanyang Business School (S3),B3,1.34365528,103.68274468,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_f8a9a2b771636ec3,,Seminar Room 5 - NBS (S3),S3-B3B-41,Nanyang Business School (S3),B3,1.34373209,103.68282181,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_25fdc671efb07a02,,Seminar Room 6 - NBS (S3),S3-B3B-42,Nanyang Business School (S3),B3,1.34380868,103.682899,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_884912be55ffdc21,,Seminar Room 7 - NBS (S3),S3-B4C-08,Nanyang Business School (S3),B4,1.34402548,103.68301289,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_63db6c010d94f07c,,Seminar Room 8 - NBS (S3),S3-B4C-09,Nanyang Business School (S3),B4,1.34409663,103.68308536,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_9a9e73ed3f9f57d6,,Seminar Room 9 - NBS (S3),S3-B4C-10,Nanyang Business School (S3),B4,1.34397249,103.68306564,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_edca10d9450171cd,,LT10 (NS),NS4-04-41,North Spine,4,1.34560167,103.68108252,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_a014f7a4e2a1746e,,LT11 (NS),NS2-04-15,North Spine,4,1.3463505,103.68064911,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_1d5f481045a7487b,,LT12 (NS),NS2-04-13,North Spine,4,1.34624409,103.6806492,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_2d1104d85c492bac,,LT13 (NS),NS2-04-11,North Spine,4,1.34613674,103.68064991,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_eb9bee9baf316fe6,,LT14 (NS),NS2-04-09,North Spine,4,1.3460302,103.68065004,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_6557ba329638197a,,LT15 (NS),NS1-04-07,North Spine,4,1.34549641,103.68065364,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_6a64b923d6ca3c35,,LT16 (NS),NS1-04-05,North Spine,4,1.34538713,103.68065389,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_0d0b142e8715ec1f,,LT17 (NS),NS1-04-03,North Spine,4,1.34528193,103.68065441,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_044f2ef02ad04ce4,,LT18 (NS),NS1-04-01,North Spine,4,1.34517234,103.68065441,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_85cb50ef5e8e1e04,,LT1A (NS),LT1A-01-01,North Spine,1,1.34742073,103.68021901,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_497c4945097eac11,,LT3 (NS),NS4-02-32,North Spine,2,1.34588543,103.68107874,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_c5ee6e0406b5bbc0,,LT4 (NS),NS4-02-34,North Spine,2,1.34564188,103.68107911,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_c1a2103c71223dce,,LT5 (NS),NS2-02-07,North Spine,2,1.3463128,103.68064983,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_65c5b109474ebf02,,LT6 (NS),NS2-02-05,North Spine,2,1.3460679,103.6806502,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_0786381f2d1c5032,,LT7 (NS),NS1-02-03,North Spine,2,1.34545756,103.68065109,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_688023c47368793b,,LT8 (NS),NS1-02-01,North Spine,2,1.34521392,103.68065145,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_4553d889a701ee5f,,LT9 (NS),NS4-04-39,North Spine,4,1.34571173,103.68108263,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_1ae8c856360746b9,,Tan Chin Tuan LT [TCT-LT] (NS),NS4-02-36,North Spine,2,1.34524602,103.68115225,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_7cfb036510cfb068,,Tutorial Room + 1 (NS),NS4-05-79,North Spine,5,1.3468176,103.6810588,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_b2554ad81e8b112e,,Tutorial Room + 15 (NS),NS4-05-93,North Spine,5,1.34596348,103.68105885,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_67c2434ee8e1f39a,,Tutorial Room + 16 (NS),NS4-05-94,North Spine,5,1.3459383,103.68111539,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_53443dd89c113601,,Tutorial Room + 17 (NS),NS4-05-95,North Spine,5,1.34586518,103.68106448,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_f60895b89835881e,,Tutorial Room + 18 (NS),NS4-05-96,North Spine,5,1.34582318,103.68111595,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_e9c50c9892cd053f,,Tutorial Room + 19 (NS),NS4-05-97,North Spine,5,1.34576352,103.68106498,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_919a944d95edb0e2,,Tutorial Room + 2 (NS),NS4-05-80,North Spine,5,1.34679243,103.6811148,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_f8069d65bf33184e,,Tutorial Room + 20 (NS),NS4-05-98,North Spine,5,1.34570362,103.68111573,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_dfdc034238b48463,,Tutorial Room + 21 (NS),NS4-05-99,North Spine,5,1.34566188,103.68106484,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_62b734b12545a3ff,,Tutorial Room + 22 (NS),NS4-05-100,North Spine,5,1.34558895,103.68111601,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_4a7c955b54b41743,,Tutorial Room + 23 (NS),NS4-05-101,North Spine,5,1.34556403,103.68105965,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_52043e62d9dd253e,,Tutorial Room + 29 (NS),NS2-05-22,North Spine,5,1.34599036,103.68067547,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_69523dfc764e241c,,Tutorial Room + 3 (NS),NS4-05-81,North Spine,5,1.34671925,103.68106453,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_a46a581c1f434a2b,,Tutorial Room + 30 (NS),NS2-05-23,North Spine,5,1.34601575,103.68061952,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_a1ed00b0847fc174,,Tutorial Room + 31 (NS),NS2-05-24,North Spine,5,1.34609061,103.68067538,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_01c1b77ddfe29ad7,,Tutorial Room + 32 (NS),NS2-05-25,North Spine,5,1.34613261,103.68061927,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_4526badb2990fb7c,,Tutorial Room + 33 (NS),NS2-05-26,North Spine,5,1.3461907,103.68067513,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_c145bea4cc849d1a,,Tutorial Room + 34 (NS),NS2-05-27,North Spine,5,1.34624856,103.68061908,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_cdef7ee27de8ae75,,Tutorial Room + 35 (NS),NS2-05-28,North Spine,5,1.34629068,103.68067507,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_51504dd1b54dcf2f,,Tutorial Room + 36 (NS),NS2-05-29,North Spine,5,1.34639099,103.68067474,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_6b85eda7829f76d2,,Tutorial Room + 37 (NS),NS2-05-30,North Spine,5,1.34636546,103.68061889,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_23a00c9adccc3fba,,Tutorial Room + 4 (NS),NS4-05-82,North Spine,5,1.34667558,103.68111503,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_c14250f80bcaf3f4,,Tutorial Room + 5 (NS),NS4-05-83,North Spine,5,1.34661838,103.68106413,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_a5a346477b6e82b5,,Tutorial Room + 6 (NS),NS4-05-84,North Spine,5,1.34656113,103.68111487,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_e9719769480f3931,,Tutorial Room + 7 (NS),NS4-05-85,North Spine,5,1.34651747,103.68106494,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_12ed981e1934847b,,Tutorial Room + 8 (NS),NS4-05-86,North Spine,5,1.34644454,103.6811154,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_6a3b77693f48e030,,Tutorial Room + 9 (NS),NS4-05-87,North Spine,5,1.34641902,103.68105946,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_9f4c93f9d25e02be,,Von Lee Yong Miang Lecture Theatre - LT1 (NS),,North Spine,2,1.34689172,103.68051868,lecture_theatre,Lecture Theatre,,needs_review,missing identifier
+poi_5b8df93c41837ef5,,Seminar Room (RTP),RTP-XF-04-14,Research Techno Plaza,4,1.34336744,103.6793903,seminar_room,Seminar Room,"50 Nanyang Dr, Singapore 637553",ready_for_mapping,
+poi_b505c55ab039f85f,,Executive Seminar Room 1 (S3.2),S3.2-B3-10,SAF-NTU Academy,B3,1.34392744,103.68210198,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_237cf849b243a1b8,,Executive Seminar Room 2 (S3.2),S3.2-B3-09,SAF-NTU Academy,B3,1.3438656,103.68216301,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_7d2ca13eef41bf62,,Executive Seminar Room 3 (S3.2),S3.2-B3-08,SAF-NTU Academy,B3,1.34380411,103.68222409,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_e54654517938eae4,,Executive Seminar Room 4 (S3.2),S3.2-B3-07,SAF-NTU Academy,B3,1.34374152,103.68228578,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_a59761ab2971833a,,Seminar Room 1 / Seminar Room 2 (S3.2),S3.2-B3-01,SAF-NTU Academy,B3,1.34398921,103.68216423,seminar_room,Seminar Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_f1cca85c1dd0bd69,,AV LR1A (ADM),ART-B1-02A,"School of Art, Design and Media",B1,1.34951201,103.68372526,lecture_theatre,Lecture Theatre,"81 Nanyang Dr, Singapore 637458",ready_for_mapping,
+poi_e537f1afdc5c0015,,AV LR1B (ADM),ART-B1-02B,"School of Art, Design and Media",B1,1.34956266,103.68377764,lecture_theatre,Lecture Theatre,"81 Nanyang Dr, Singapore 637458",ready_for_mapping,
+poi_74b3130052295bf5,,AV LR2 (ADM),ART-B1-03,"School of Art, Design and Media",B1,1.34963618,103.68388278,lecture_theatre,Lecture Theatre,"81 Nanyang Dr, Singapore 637458",ready_for_mapping,
+poi_8e2156b86f72ea14,,Classroom (ADM),ART-01-01,"School of Art, Design and Media",1,1.34932621,103.68419982,tutorial_room,Tutorial Room|Research Centre,"81 Nanyang Dr, Singapore 637458",needs_review,multiple source types
+poi_1559be9ceddeb7cd,,Stereoscopic 3D Preview Theater (ADM),,"School of Art, Design and Media",2,1.34975142,103.68419011,lecture_theatre,Lecture Theatre,,needs_review,missing identifier
+poi_bad2aa2507fc50a6,,Class Room 2 (SBS),SBS-01N-22,School of Biological Sciences,1,1.34508399,103.67959476,tutorial_room,Tutorial Room,"60 Nanyang Dr, Singapore 637551",ready_for_mapping,
+poi_577203233885d958,,Class Room 3 (SBS),SBS-01N-23,School of Biological Sciences,1,1.3450836,103.67968108,tutorial_room,Tutorial Room,,ready_for_mapping,
+poi_91ec755a192031a3,,Class Room 4 (SBS),SBS-01N-24,School of Biological Sciences,1,1.345083,103.67976773,tutorial_room,Tutorial Room,"60 Nanyang Dr, Singapore 637551",ready_for_mapping,
+poi_f48919ed75833f1f,,LT - Classroom 1 (SBS),SBS-01N-33,School of Biological Sciences,1,1.34481001,103.67931393,lecture_theatre,Lecture Theatre,"60 Nanyang Dr, Singapore 637551",ready_for_mapping,
+poi_22f8ee0144829565,,Seminar Room 5 (SBS),,School of Biological Sciences,1,1.3448876,103.67940695,seminar_room,Seminar Room,,needs_review,missing identifier
+poi_b3ce60446b12b4e5,,Seminar Room 6 (SBS),SBS-01N-32B,School of Biological Sciences,1,1.34489989,103.67935077,seminar_room,Seminar Room,"60 Nanyang Dr, Singapore 637551",ready_for_mapping,
+poi_7f0595be1a86cbc6,,Tutorial Room + 5 (SBS),SBS-01N-25,School of Biological Sciences,1,1.3450828,103.67985398,tutorial_room,Tutorial Room Plus,"60 Nanyang Dr, Singapore 637551",ready_for_mapping,
+poi_0a0c2859ae12286f,,Tutorial Room + 6 (SBS),SBS-01N-26,School of Biological Sciences,1,1.34508256,103.67994047,tutorial_room,Tutorial Room Plus,"60 Nanyang Dr, Singapore 637551",ready_for_mapping,
+poi_ea8c2d144d9db959,,Tutorial Room + 1 - BIE (N1.3),N1.3-B4M-02,School of Chemical and Biomedical Engineering (SCBE - BIE),B4M,1.34526491,103.67996062,tutorial_room,Tutorial Room Plus,"70 Nanyang Dr, Singapore 637457",ready_for_mapping,
+poi_cc168b135261bcb2,,Tutorial Room + 2 - BIE (N1.3),N1.3-B4M-04,School of Chemical and Biomedical Engineering (SCBE - BIE),B4M,1.34535426,103.68000513,tutorial_room,Tutorial Room Plus,"70 Nanyang Dr, Singapore 637457",ready_for_mapping,
+poi_09242bbbd20be194,,CEE Seminar Room A (N1),N1-B1B-06,School of Civil and Environmental Enginering [CEE] Block N1,B1,1.34572939,103.67977174,seminar_room,Seminar Room,"76 Nanyang Dr, Singapore 637331",ready_for_mapping,
+poi_ef6a12db820f528f,,CEE Seminar Room B (N1),N1-B1B-16,School of Civil and Environmental Enginering [CEE] Block N1,B1,1.34581112,103.67986673,seminar_room,Seminar Room,"76 Nanyang Dr, Singapore 637331",ready_for_mapping,
+poi_96ca59639db29cb2,,CEE Seminar Room C (N1),N1-B1B-04/05,School of Civil and Environmental Enginering [CEE] Block N1,B1,1.34571876,103.67986676,seminar_room,Seminar Room,"76 Nanyang Dr, Singapore 637331",ready_for_mapping,
+poi_2e276a45448701e7,,CEE Seminar Room D (N1),N1-B4C-09B,School of Civil and Environmental Enginering [CEE] Block N1,B4,1.34580041,103.67918221,seminar_room,Seminar Room,"76 Nanyang Dr, Singapore 637331",ready_for_mapping,
+poi_c290557ac13fdc08,,R3C Seminar Room (N1),N1-B3B-23,School of Civil and Environmental Enginering [CEE] Block N1,B3,1.34572902,103.67976286,seminar_room,Seminar Room,"76 Nanyang Dr, Singapore 637331",ready_for_mapping,
+poi_3c6723ddc432eff0,,Coffee / Seminar Room (SPMS),SPMS-CBC-04-04,School of Physical and Mathematical Sciences (SPMS),4,1.34201143,103.68118957,seminar_room,Seminar Room,"21 Nanyang Link, Singapore 637371",needs_review,duplicate title
+poi_4e3cb9197c4abe16,,Coffee / Seminar Room (SPMS),SPMS-CBC-05-04,School of Physical and Mathematical Sciences (SPMS),5,1.34201196,103.68118906,seminar_room,Seminar Room,"21 Nanyang Link, Singapore 637371",needs_review,duplicate title
+poi_2aa1a93adcd312b6,,Coffee / Seminar Room (SPMS),SPMS-CBC-06-04,School of Physical and Mathematical Sciences (SPMS),6,1.34201174,103.68118839,seminar_room,Seminar Room,"21 Nanyang Link, Singapore 637371",needs_review,duplicate title
+poi_d41228041f7cd49d,,Executive Classrooms 1 (SPMS),SPMS-MAS-03-06,School of Physical and Mathematical Sciences (SPMS),3,1.34177229,103.68195571,seminar_room,Seminar Room,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_fb48e9e5581d935b,,Executive Classrooms 2 (SPMS),SPMS-MAS-03-07,School of Physical and Mathematical Sciences (SPMS),3,1.34185668,103.68175514,seminar_room,Seminar Room,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_6567502a996733aa,,LT1 (SPMS),SPMS-04-07,School of Physical and Mathematical Sciences (SPMS),4,1.34220197,103.68259685,lecture_theatre,Lecture Theatre,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_78c9a066cd07b04d,,LT2 (SPMS),SPMS-03-03,School of Physical and Mathematical Sciences (SPMS),3,1.34210491,103.68243061,lecture_theatre,Lecture Theatre,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_814616fcf7e7ed62,,LT3 (SPMS),SPMS-03-02,School of Physical and Mathematical Sciences (SPMS),3,1.34204992,103.68227728,lecture_theatre,Lecture Theatre,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_29354185f3fff478,,LT4 (SPMS),SPMS-03-09,School of Physical and Mathematical Sciences (SPMS),3,1.34188548,103.68237271,lecture_theatre,Lecture Theatre,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_2b0e7daf0a3bd4e6,,LT5 (SPMS),SPMS-03-08,School of Physical and Mathematical Sciences (SPMS),3,1.34191729,103.68246137,lecture_theatre,Lecture Theatre,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_1cf60030c13668e6,,Research Colloquium Seminar Room (SPMS),SPMS-MAS-05-35,School of Physical and Mathematical Sciences (SPMS),5,1.34166004,103.68172522,seminar_room,Seminar Room,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_83f333f6384ef79e,,Seminar Room (SPMS),SPMS-MAS-03-08,School of Physical and Mathematical Sciences (SPMS),3,1.34192163,103.68179171,seminar_room,Seminar Room,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_284a033e73afd8bb,,Tutorial Room + 10 (SPMS),SPMS-04-10,School of Physical and Mathematical Sciences (SPMS),4,1.34200334,103.68261933,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_71bce1cd5832c251,,Tutorial Room + 11 (SPMS),SPMS-04-08,School of Physical and Mathematical Sciences (SPMS),4,1.34207891,103.68270299,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_7d66d719b596edcf,,Tutorial Room + 12 (SPMS),SPMS-05-06,School of Physical and Mathematical Sciences (SPMS),5,1.34207731,103.68257102,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_47e1a640ac1c308f,,Tutorial Room + 13 (SPMS),SPMS-05-05,School of Physical and Mathematical Sciences (SPMS),5,1.34207936,103.68247333,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_fcf972efa6fc76db,,Tutorial Room + 14 (SPMS),SPMS-05-04,School of Physical and Mathematical Sciences (SPMS),5,1.34204469,103.68240585,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_bb1e33702b469fcc,,Tutorial Room + 15 (SPMS),SPMS-05-03,School of Physical and Mathematical Sciences (SPMS),5,1.34201911,103.68233441,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_e73c50e81810f47b,,Tutorial Room + 16 (SPMS),SPMS-05-02,School of Physical and Mathematical Sciences (SPMS),5,1.34200298,103.68225956,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_9c997ad8e07a3495,,Tutorial Room + 17 (SPMS),SPMS-05-12,School of Physical and Mathematical Sciences (SPMS),5,1.34192198,103.68235258,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_398c82d2f34a4e54,,Tutorial Room + 18 (SPMS),SPMS-05-10,School of Physical and Mathematical Sciences (SPMS),5,1.34195845,103.68245463,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_ae2b64e3b8cf804e,,Tutorial Room + 19 (SPMS),SPMS-05-09,School of Physical and Mathematical Sciences (SPMS),5,1.34200233,103.68262107,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_1260a7eb65b8803d,,Tutorial Room + 20 (SPMS),SPMS-05-07,School of Physical and Mathematical Sciences (SPMS),5,1.34207793,103.6827044,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_f1659b520c9540b1,,Tutorial Room + 3 (SPMS),SPMS-04-06,School of Physical and Mathematical Sciences (SPMS),4,1.34207797,103.68256977,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_4053bbddb6bc4238,,Tutorial Room + 4 (SPMS),SPMS-04-05,School of Physical and Mathematical Sciences (SPMS),4,1.34207906,103.68247402,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_8f767f62dbe5cc98,,Tutorial Room + 5 (SPMS),SPMS-04-04,School of Physical and Mathematical Sciences (SPMS),4,1.34204368,103.68240548,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_bd93880ae20ac154,,Tutorial Room + 6 (SPMS),SPMS-04-03,School of Physical and Mathematical Sciences (SPMS),4,1.34201812,103.68233439,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_58708c08aeda7609,,Tutorial Room + 7 (SPMS),SPMS-04-02,School of Physical and Mathematical Sciences (SPMS),4,1.34200162,103.6822586,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_e60178e5cc6a5ad9,,Tutorial Room + 8 (SPMS),SPMS-04-12,School of Physical and Mathematical Sciences (SPMS),4,1.34192369,103.68235248,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_1030a7f559955c5a,,Tutorial Room + 9 (SPMS),SPMS-04-11,School of Physical and Mathematical Sciences (SPMS),4,1.34196047,103.68245309,tutorial_room,Tutorial Room Plus,"21 Nanyang Link, Singapore 637371",ready_for_mapping,
+poi_54a5e171793e9906,,Seminar Room 3 (SHHK),SHHK-B1-10,Singapore Hokkien Huay Kuan Building (SHHK),B1,1.34387581,103.68370748,seminar_room,Seminar Room,"48 Nanyang Ave, Singapore 639818",ready_for_mapping,
+poi_32f683785356f5ca,,Seminar Room 4 (SHHK),SHHK-B1-09,Singapore Hokkien Huay Kuan Building (SHHK),B1,1.34396536,103.68363736,seminar_room,Seminar Room,"48 Nanyang Ave, Singapore 639818",ready_for_mapping,
+poi_cb50b5a713395905,,Seminar Room 6 (SHHK),SHHK-01-04,Singapore Hokkien Huay Kuan Building (SHHK),1,1.34377444,103.68355445,seminar_room,Seminar Room,"48 Nanyang Ave, Singapore 639818",ready_for_mapping,
+poi_9ff12b82ac6c40b1,,Seminar Room 7 (SHHK),SHHK-01-06,Singapore Hokkien Huay Kuan Building (SHHK),1,1.34387798,103.68370497,seminar_room,Seminar Room,"48 Nanyang Ave, Singapore 639818",ready_for_mapping,
+poi_23330795dfbd175d,,Seminar Room 8 (SHHK),SHHK-01-09,Singapore Hokkien Huay Kuan Building (SHHK),1,1.34399924,103.68384165,seminar_room,Seminar Room,"48 Nanyang Ave, Singapore 639818",ready_for_mapping,
+poi_3745d66474a1cc12,,Seminar Room 9 (SHHK),SHHK-B1-11,Singapore Hokkien Huay Kuan Building (SHHK),B1,1.34408765,103.68375349,seminar_room,Seminar Room,"48 Nanyang Ave, Singapore 639818",ready_for_mapping,
+poi_fc59d72b6f5fb935,,Tutorial Room + 1 (SHHK),SHHK-B1-08,Singapore Hokkien Huay Kuan Building (SHHK),B1,1.34377273,103.68355554,tutorial_room,Tutorial Room Plus,"48 Nanyang Ave, Singapore 639818",ready_for_mapping,
+poi_7e00e23bf363a147,,Tutorial Room + 2 (SHHK),SHHK-B1-07,Singapore Hokkien Huay Kuan Building (SHHK),B1,1.34386958,103.68349837,tutorial_room,Tutorial Room Plus,"48 Nanyang Ave, Singapore 639818",ready_for_mapping,
+poi_6788cd8a23f04845,,Tutorial Room + 5 (SHHK),SHHK-B1-12,Singapore Hokkien Huay Kuan Building (SHHK),B1,1.34399771,103.6838436,tutorial_room,Tutorial Room Plus,"48 Nanyang Ave, Singapore 639818",ready_for_mapping,
+poi_05ca39611d74cd88,,Lee Kong Chian LT [LKC-LT] (SS),SS3-B2-10,South Spine,B2,1.34253855,103.68229002,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_712cdb3b653ed8db,,LT22 (SS),SS2-B2-07,South Spine,B2,1.34267332,103.68185245,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_dfca736b60343a37,,LT23 (SS),SS2-B2-05,South Spine,B2,1.34282348,103.68170411,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_15d6a45ea75dc70b,,LT24 (SS),SS1-B2-03,South Spine,B2,1.34329211,103.681242,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_c4be9128b4276a1e,,LT25 (SS),SS1-B2-01,South Spine,B2,1.34344238,103.68109384,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_c12747c7ca9cd125,,LT26 (SS),SS4-B2-33,South Spine,B2,1.34343238,103.68169895,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_ceb5c03751155309,,LT27 (SS),SS4-B2-31,South Spine,B2,1.34327847,103.6818507,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_e958b9bf2667bdf0,,LT28 (SS),SS2-B1-17,South Spine,B1,1.34266836,103.68184761,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_b643a540434e151f,,LT29 (SS),SS2-B1-16,South Spine,B1,1.34281489,103.68170287,lecture_theatre,Lecture Theatre,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_78d49f5d405fee05,,Tutorial Room + 106 (SS),SS4-01-40,South Spine,1,1.34348995,103.6816217,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_d09a5c9222418692,,Tutorial Room + 107 (SS),SS4-01-39,South Spine,1,1.34351221,103.68168088,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_716b4ab8d5bf9392,,Tutorial Room + 108 (SS),SS4-01-38,South Spine,1,1.34341799,103.68169346,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_8e47fc50d2ffc411,,Tutorial Room + 109 (SS),SS4-01-37,South Spine,1,1.34342774,103.68176432,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_43b401ff0aad0e8c,,Tutorial Room + 110 (SS),SS4-01-36,South Spine,1,1.3433456,103.68176488,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_f74c997f7a33840f,,Tutorial Room + 111 (SS),SS4-01-35,South Spine,1,1.34334397,103.68184697,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_57d87329bf7a838e,,Tutorial Room + 112 (SS),SS4-01-34,South Spine,1,1.34327325,103.68183624,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_9a8203052ad5639a,,Tutorial Room + 113 (SS),SS4-01-33,South Spine,1,1.3432594,103.68193042,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_e9e5df1fe0c4db9b,,Tutorial Room + 114 (SS),SS4-01-32,South Spine,1,1.34320054,103.6819081,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_e8ecdbc625a6cca2,,Tutorial Room + 122 (SS),SS4-01-24,South Spine,1,1.34305682,103.68214173,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_e117838a5549ebbd,,Tutorial Room + 61 (SS),SS1-B1-07,South Spine,B1,1.34320706,103.68129376,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_5ca8aab384c1abb9,,Tutorial Room + 62 (SS),SS1-B1-06,South Spine,B1,1.34326446,103.68131801,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_386251c2aac53054,,Tutorial Room + 63 (SS),SS1-B1-05,South Spine,B1,1.34328361,103.68122873,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_7c51f398f5b8a624,,Tutorial Room + 64 (SS),SS1-B1-04,South Spine,B1,1.34334826,103.68123536,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_9ca7618b008d60c4,,Tutorial Room + 65 (SS),SS1-B1-03,South Spine,B1,1.34335496,103.68115819,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_8b40f56209e3d1ed,,Tutorial Room + 66 (SS),SS1-B1-02,South Spine,B1,1.34343222,103.68115239,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_b3ae29428cb6bae5,,Tutorial Room + 67 (SS),SS1-B1-01,South Spine,B1,1.3434264,103.68108762,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_8ef0af2dc98ef19a,,Tutorial Room + 68 (SS),SS1-B1-14,South Spine,B1,1.34351589,103.68106952,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_ab2f2bc7705d4599,,Tutorial Room + 69 (SS),SS1-B1-13,South Spine,B1,1.34349247,103.68101162,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_3e5578b94fe77d06,,Tutorial Room + 77 (SS),SS4-B1-34,South Spine,B1,1.34337475,103.68170661,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_873860c0cebd8b8f,,Tutorial Room + 78 (SS),SS4-B1-33,South Spine,B1,1.34331046,103.68177036,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_fd430b3801eed77b,,Tutorial Room + 79 (SS),SS4-B1-32,South Spine,B1,1.34324595,103.681834,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_2fc54d75f4e9f59e,,Tutorial Room + 80 (SS),SS4-B1-31,South Spine,B1,1.34318162,103.68189784,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_439a024bedd3d96f,,Tutorial Room + 87 (SS),,South Spine,B1,1.34323241,103.68196175,tutorial_room,Tutorial Room Plus,,needs_review,missing identifier
+poi_448f054e3e24fd1c,,Tutorial Room + 88 (SS),SS2-01-09,South Spine,1,1.34290848,103.68165481,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_ce63c7e79ab72e44,,Tutorial Room + 89 (SS),SS2-01-10,South Spine,1,1.34285127,103.68162951,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_02d6d57de2911d2d,,Tutorial Room + 90 (SS),SS2-01-11,South Spine,1,1.34283256,103.68172097,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_b389098e5da3cea3,,Tutorial Room + 91 (SS),SS2-01-12,South Spine,1,1.34276719,103.6817126,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_177cedf836c85162,,Tutorial Room + 92 (SS),SS2-01-13,South Spine,1,1.34276429,103.68178692,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_2273f8b8ee03c373,,Tutorial Room + 93 (SS),SS2-01-14,South Spine,1,1.34268246,103.68179583,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_9647aa9589fbbc39,,Tutorial Room + 94 (SS),SS2-01-15,South Spine,1,1.34269436,103.68185807,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_70376f0c9d39770d,,Tutorial Room + 95 (SS),SS2-01-16,South Spine,1,1.34259801,103.68187906,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_38295ca63e43d7ea,,Tutorial Room + 96 (SS),SS2-01-17,South Spine,1,1.34262244,103.68193714,tutorial_room,Tutorial Room Plus,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_edd5277ef750a9d5,,Tutorial Room 102 (SS),SS1-01-02,South Spine,1,1.34362176,103.68085791,tutorial_room,Tutorial Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_b0915b0e67d6fb72,,Tutorial Room 103 (SS),SS1-01-01,South Spine,1,1.34367263,103.68080771,tutorial_room,Tutorial Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_3205f5887d17b0a8,,Tutorial Room 120 (SS),SS4-01-26,South Spine,1,1.34318462,103.68204198,tutorial_room,Tutorial Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_85d1f4195d53cea1,,Tutorial Room 121 (SS),SS4-01-25,South Spine,1,1.34310753,103.68209177,tutorial_room,Tutorial Room,"50 Nanyang Ave, Singapore 639798",ready_for_mapping,
+poi_eb89c9d8956d0f85,,LT (The Arc),LHN-B1-15,The Arc (Learning Hub North),B1,1.34753127,103.68146087,lecture_theatre,Lecture Theatre,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_b9d23f1d692727d3,,Tutorial Room + 1 (The Arc),LHN-B2-01,The Arc (Learning Hub North),B2,1.34761157,103.68162698,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_8014c87569e74399,,Tutorial Room + 10 (The Arc),LHN-B2-10,The Arc (Learning Hub North),B2,1.34747196,103.68188468,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_d5f7470bedbdc700,,Tutorial Room + 11 (The Arc),LHN-B2-11,The Arc (Learning Hub North),B2,1.34740291,103.681884,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_335f634d2751d13e,,Tutorial Room + 12 (The Arc),LHN-B2-12,The Arc (Learning Hub North),B2,1.34731296,103.68188771,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_1b97050fd9688b6f,,Tutorial Room + 13 (The Arc),LHN-L1-01,The Arc (Learning Hub North),1,1.34762519,103.68176361,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_6c038e6fa9e126f8,,Tutorial Room + 14 (The Arc),LHN-L1-02,The Arc (Learning Hub North),1,1.34776185,103.68175331,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_bb79cb880b592c5a,,Tutorial Room + 15 (The Arc),LHN-L1-03,The Arc (Learning Hub North),1,1.34785038,103.68189924,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_cb0eb58bb317c5fe,,Tutorial Room + 16 (The Arc),LHN-L1-04,The Arc (Learning Hub North),1,1.34768839,103.68188233,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_e20f12c7a7cb047d,,Tutorial Room + 17 (The Arc),LHN-L1-05,The Arc (Learning Hub North),1,1.34762261,103.68187948,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_78dfceee5389183e,,Tutorial Room + 18 (The Arc),LHN-L1-06,The Arc (Learning Hub North),1,1.34748514,103.68187942,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_4cea81656af6442f,,Tutorial Room + 19 (The Arc),LHN-L1-07,The Arc (Learning Hub North),1,1.34741641,103.68188256,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_081e67f78469c88e,,Tutorial Room + 2 (The Arc),LHN-B2-02,The Arc (Learning Hub North),B2,1.34768203,103.68162778,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_f77ec89b4fe555e5,,Tutorial Room + 20 (The Arc),LHN-L1-08,The Arc (Learning Hub North),1,1.34734755,103.68188775,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_5a296ddf7d6e02ac,,Tutorial Room + 21 (The Arc),LHN-L1-09,The Arc (Learning Hub North),1,1.34728185,103.68189431,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_ff52fb5db43390aa,,Tutorial Room + 22 (The Arc),LHN-L1-10,The Arc (Learning Hub North),1,1.34731223,103.68173334,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_202bbcb73a2ee281,,Tutorial Room + 23 (The Arc),LHN-L1-11,The Arc (Learning Hub North),1,1.34733056,103.6816729,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_e5140bfba349ed9b,,Tutorial Room + 24 (The Arc),LHN-L1-12,The Arc (Learning Hub North),1,1.34735545,103.68161316,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_c6d03ca1af2f7a93,,Tutorial Room + 25 (The Arc),LHN-L1-13,The Arc (Learning Hub North),1,1.34738602,103.68155621,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_243e3283cdf4c955,,Tutorial Room + 26 (The Arc),LHN-L1-14,The Arc (Learning Hub North),1,1.34746315,103.6814527,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_470015b661fbc2fb,,Tutorial Room + 27 (The Arc),LHN-L1-15,The Arc (Learning Hub North),1,1.34750867,103.68140696,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_6c68af424a8332bc,,Tutorial Room + 28 (The Arc),LHN-L1-16,The Arc (Learning Hub North),1,1.34755861,103.68136607,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_8488c706b6a6d618,,Tutorial Room + 29 (The Arc),LHN-L1-17,The Arc (Learning Hub North),1,1.34760954,103.68133195,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_87d3cef843877c6e,,Tutorial Room + 3 (The Arc),LHN-B2-03,The Arc (Learning Hub North),B2,1.34775079,103.68162849,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_12ed39a71b64fe43,,Tutorial Room + 30 (The Arc),LHN-L1-18,The Arc (Learning Hub North),1,1.34774592,103.68126888,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_d21eb733995ec794,,Tutorial Room + 31 (The Arc),LHN-L1-19,The Arc (Learning Hub North),1,1.34772441,103.68138825,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_0bc54054c9299738,,Tutorial Room + 32 (The Arc),LHN-L1-20,The Arc (Learning Hub North),1,1.34771212,103.68146871,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_6fd93cebfca5ebe3,,Tutorial Room + 33 (The Arc),LHN-L1-21,The Arc (Learning Hub North),1,1.34761077,103.68145425,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_26a30d3123239357,,Tutorial Room + 34 (The Arc),LHN-L1-22,The Arc (Learning Hub North),1,1.34754997,103.68151353,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_96dab1b62740f972,,Tutorial Room + 35 (The Arc),LHN-L2-01,The Arc (Learning Hub North),2,1.3476254,103.68176347,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_4238749c524a64a0,,Tutorial Room + 36 (The Arc),LHN-L2-02,The Arc (Learning Hub North),2,1.3477621,103.68175315,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_fb5001762e3277d9,,Tutorial Room + 37 (The Arc),LHN-L2-03,The Arc (Learning Hub North),2,1.34785067,103.6818991,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_9f3a847d3d5b5335,,Tutorial Room + 38 (The Arc),LHN-L2-04,The Arc (Learning Hub North),2,1.34768864,103.6818822,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_61ab8151c0ef2b32,,Tutorial Room + 39 (The Arc),LHN-L2-05,The Arc (Learning Hub North),2,1.34762285,103.68187937,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_218609ea85f2af86,,Tutorial Room + 4 (The Arc),LHN-B2-04,The Arc (Learning Hub North),B2,1.34785266,103.68162952,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_7acc9a3226fc715b,,Tutorial Room + 40 (The Arc),LHN-L2-06,The Arc (Learning Hub North),2,1.34748535,103.68187933,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_af64d56ae0c53c33,,Tutorial Room + 41 (The Arc),LHN-L2-07,The Arc (Learning Hub North),2,1.3474166,103.68188248,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_929f8e619064cd96,,Tutorial Room + 42 (The Arc),LHN-L2-08,The Arc (Learning Hub North),2,1.34734773,103.68188768,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_59d812ee0e3f5d52,,Tutorial Room + 43 (The Arc),LHN-L2-09,The Arc (Learning Hub North),2,1.34728201,103.68189426,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_895a84215ed64383,,Tutorial Room + 44 (The Arc),LHN-L2-10,The Arc (Learning Hub North),2,1.34731238,103.68173324,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_75ba30ebb2219e82,,Tutorial Room + 45 (The Arc),LHN-L2-11,The Arc (Learning Hub North),2,1.34733071,103.68167279,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_c6da3a85b5a51bff,,Tutorial Room + 46 (The Arc),LHN-L2-12,The Arc (Learning Hub North),2,1.34735559,103.68161303,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_6382c30376b2f906,,Tutorial Room + 47 (The Arc),LHN-L2-13,The Arc (Learning Hub North),2,1.34738615,103.68155607,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_2b41d1bb8eb8b952,,Tutorial Room + 48 (The Arc),LHN-L2-14,The Arc (Learning Hub North),2,1.34746329,103.68145253,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_120ab4210d43c822,,Tutorial Room + 49 (The Arc),LHN-L2-15,The Arc (Learning Hub North),2,1.34750881,103.68140676,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_31b93a9014d9e228,,Tutorial Room + 5 (The Arc),LHN-B2-05,The Arc (Learning Hub North),B2,1.34788143,103.68188933,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_67b3cfac3eef758a,,Tutorial Room + 50 (The Arc),LHN-L2-16,The Arc (Learning Hub North),2,1.34755876,103.68136586,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_f6ca3f19271d733b,,Tutorial Room + 51 (The Arc),LHN-L2-17,The Arc (Learning Hub North),2,1.34760969,103.68133173,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_af10c39241a0f273,,Tutorial Room + 52 (The Arc),LHN-L2-18,The Arc (Learning Hub North),2,1.34774608,103.68126862,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_c694a5b7f5b6484e,,Tutorial Room + 53 (The Arc),LHN-L2-19,The Arc (Learning Hub North),2,1.34772459,103.68138802,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_bf11f9277a4538d2,,Tutorial Room + 54 (The Arc),LHN-L2-20,The Arc (Learning Hub North),2,1.34771231,103.6814685,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_95ef5d533ad25892,,Tutorial Room + 55 (The Arc),LHN-L2-21,The Arc (Learning Hub North),2,1.34761247,103.68145421,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_16213ff7b4ade6f8,,Tutorial Room + 56 (The Arc),LHN-L2-22,The Arc (Learning Hub North),2,1.34755013,103.68151335,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_0e4b63b34fc14d22,,Tutorial Room + 6 (The Arc),LHN-B2-06,The Arc (Learning Hub North),B2,1.34781574,103.68188847,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_fd3794150ceab950,,Tutorial Room + 7 (The Arc),LHN-B2-07,The Arc (Learning Hub North),B2,1.3477481,103.68188782,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_a556b95ef93f7b53,,Tutorial Room + 8 (The Arc),LHN-B2-08,The Arc (Learning Hub North),B2,1.34767907,103.6818871,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_fd56f61290d6b73c,,Tutorial Room + 9 (The Arc),LHN-B2-09,The Arc (Learning Hub North),B2,1.34754102,103.68188538,tutorial_room,Tutorial Room Plus,"63 Nanyang Dr, Singapore 636922",ready_for_mapping,
+poi_5ba1cd26c0b463c1,,Teaching Room 1 (The Wave),,The Wave,1,1.3494013,103.68942792,tutorial_room,Tutorial Room,,needs_review,missing identifier
+poi_70e6368b65ab029d,,Teaching Room 2 (The Wave),,The Wave,1,1.34938291,103.68949903,tutorial_room,Tutorial Room,,needs_review,missing identifier
+poi_ded032b001bc1ca1,,"LT (UOB Innovation Hub, formerly The Hive)",LHS-01-04,UOB Innovation Hub,1,1.34310957,103.68252863,lecture_theatre,Lecture Theatre,"52 Nanyang Ave, Singapore 639816",needs_review,verify current room use
+poi_1168aa4c81949cc6,,"Tutorial Room + 1 (UOB Innovation Hub, formerly The Hive)",LHS-B5-03,UOB Innovation Hub,B5,1.34304078,103.68265172,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_6cf3a16661c55159,,"Tutorial Room + 20 (UOB Innovation Hub, formerly The Hive)",LHS-B3-08,UOB Innovation Hub,B3,1.34303053,103.68264755,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_31d7c25d58a84eb1,,"Tutorial Room + 21 (UOB Innovation Hub, formerly The Hive)",LHS-B3-09,UOB Innovation Hub,B3,1.34306061,103.68254224,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_4fbe0fef56677f8f,,"Tutorial Room + 22 (UOB Innovation Hub, formerly The Hive)",LHS-B3-10,UOB Innovation Hub,B3,1.34314709,103.68251593,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_2497205b277f7d9d,,"Tutorial Room + 23 (UOB Innovation Hub, formerly The Hive)",LHS-B3-11,UOB Innovation Hub,B3,1.34321985,103.68256829,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_49fb330417ec4dd1,,"Tutorial Room + 24 (UOB Innovation Hub, formerly The Hive)",LHS-B2-01,UOB Innovation Hub,B2,1.34340772,103.68279791,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_2eee169fd48a23fa,,"Tutorial Room + 25 (UOB Innovation Hub, formerly The Hive)",LHS-B2-02,UOB Innovation Hub,B2,1.34336908,103.68288289,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_7ca9dd3a177f6163,,"Tutorial Room + 26 (UOB Innovation Hub, formerly The Hive)",LHS-B2-03,UOB Innovation Hub,B2,1.34327639,103.68295258,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_805cf343a37ca58d,,"Tutorial Room + 27 (UOB Innovation Hub, formerly The Hive)",LHS-B2-04,UOB Innovation Hub,B2,1.34319002,103.68297626,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_824bb3708b886b87,,"Tutorial Room + 28 (UOB Innovation Hub, formerly The Hive)",LHS-B2-05,UOB Innovation Hub,B2,1.34310866,103.68292841,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_b7e6febaa1e15732,,"Tutorial Room + 29 (UOB Innovation Hub, formerly The Hive)",LHS-B2-06,UOB Innovation Hub,B2,1.34307,103.68281871,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_e2a3123b1b2dd3d4,,"Tutorial Room + 30 (UOB Innovation Hub, formerly The Hive)",LHS-B2-07,UOB Innovation Hub,B2,1.34304949,103.68274005,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_8c2cd8349dc045de,,"Tutorial Room + 31 (UOB Innovation Hub, formerly The Hive)",LHS-B2-08,UOB Innovation Hub,B2,1.34301998,103.682646,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_dd361814fd2d82cd,,"Tutorial Room + 32 (UOB Innovation Hub, formerly The Hive)",LHS-B2-09,UOB Innovation Hub,B2,1.34305817,103.68253876,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_82d85299198b244a,,"Tutorial Room + 33 (UOB Innovation Hub, formerly The Hive)",LHS-B2-10,UOB Innovation Hub,B2,1.3431469,103.68251259,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_9734589f640c2355,,"Tutorial Room + 34 (UOB Innovation Hub, formerly The Hive)",LHS-B2-11,UOB Innovation Hub,B2,1.34322201,103.68256403,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_9a9a2afe24d1d672,,"Tutorial Room + 35 (UOB Innovation Hub, formerly The Hive)",LHS-B1-01,UOB Innovation Hub,B1,1.34341794,103.68280009,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_8aa3bf5d8d534718,,"Tutorial Room + 36 (UOB Innovation Hub, formerly The Hive)",LHS-B1-02,UOB Innovation Hub,B1,1.34337145,103.68288413,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_401feba382974118,,"Tutorial Room + 37 (UOB Innovation Hub, formerly The Hive)",LHS-B1-03,UOB Innovation Hub,B1,1.3432745,103.68295168,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_ec7d6e144b94eb48,,"Tutorial Room + 38 (UOB Innovation Hub, formerly The Hive)",LHS-B1-04,UOB Innovation Hub,B1,1.3431882,103.68297989,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_97e4ecad53e3d390,,"Tutorial Room + 39 (UOB Innovation Hub, formerly The Hive)",LHS-B1-05,UOB Innovation Hub,B1,1.34310325,103.68293286,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_e3e4cad1255d1cd3,,"Tutorial Room + 40 (UOB Innovation Hub, formerly The Hive)",LHS-B1-06,UOB Innovation Hub,B1,1.34306303,103.68282042,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_b2d201321b463bac,,"Tutorial Room + 41 (UOB Innovation Hub, formerly The Hive)",LHS-B1-07,UOB Innovation Hub,B1,1.343045,103.68273868,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_b51029a5beeb58e1,,"Tutorial Room + 42 (UOB Innovation Hub, formerly The Hive)",LHS-B1-08,UOB Innovation Hub,B1,1.3430174,103.68264504,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_d3bb8798ee276c25,,"Tutorial Room + 43 (UOB Innovation Hub, formerly The Hive)",LHS-B1-09,UOB Innovation Hub,B1,1.34305193,103.68253199,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_4945c1b429be0139,,"Tutorial Room + 44 (UOB Innovation Hub, formerly The Hive)",LHS-B1-10,UOB Innovation Hub,B1,1.34314472,103.68250345,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_0ca2afce9fea7f52,,"Tutorial Room + 45 (UOB Innovation Hub, formerly The Hive)",LHS-B1-11,UOB Innovation Hub,B1,1.34322304,103.68255931,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_0023fa4856736bf3,,"Tutorial Room + 46 (UOB Innovation Hub, formerly The Hive)",LHS-01-05,UOB Innovation Hub,1,1.34322375,103.68255713,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_f80931bc6945a07a,,"Tutorial Room + 47 (UOB Innovation Hub, formerly The Hive)",LHS-02-01,UOB Innovation Hub,2,1.34340685,103.68279932,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_cb3a974ac6503783,,"Tutorial Room + 48 (UOB Innovation Hub, formerly The Hive)",LHS-02-02,UOB Innovation Hub,2,1.34337184,103.68288213,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_74c721a69c3f4a5b,,"Tutorial Room + 49 (UOB Innovation Hub, formerly The Hive)",LHS-02-03,UOB Innovation Hub,2,1.34318852,103.68297955,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_97dc080dd9fc0b52,,"Tutorial Room + 50 (UOB Innovation Hub, formerly The Hive)",LHS-02-04,UOB Innovation Hub,2,1.34306289,103.68281893,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_37713ad0c6654d32,,"Tutorial Room + 51 (UOB Innovation Hub, formerly The Hive)",LHS-02-05,UOB Innovation Hub,2,1.34305071,103.68273739,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_9103ff54a8078567,,"Tutorial Room + 52 (UOB Innovation Hub, formerly The Hive)",LHS-02-06,UOB Innovation Hub,2,1.34302642,103.68264933,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_70ce9e3d80423773,,"Tutorial Room + 53 (UOB Innovation Hub, formerly The Hive)",LHS-02-07,UOB Innovation Hub,2,1.34314621,103.68251681,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_3efdff1e29fa1be7,,"Tutorial Room + 54 (UOB Innovation Hub, formerly The Hive)",LHS-02-08,UOB Innovation Hub,2,1.34322572,103.68255304,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_bbc89147d47d2194,,"Tutorial Room + 55 (UOB Innovation Hub, formerly The Hive)",LHS-03-01,UOB Innovation Hub,3,1.34337388,103.68288434,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_ff633ec6cb4ee831,,"Tutorial Room + 56 (UOB Innovation Hub, formerly The Hive)",LHS-03-02,UOB Innovation Hub,3,1.34302205,103.68264761,tutorial_room,Tutorial Room Plus,"52 Nanyang Ave, Singapore 639798",needs_review,verify current room use
+poi_58b6e3dcca0d947b,,LT1 (Wee Cho Yaw Plaza),ABS-01-LT1,Wee Cho Yaw Plaza (WCYP),1,1.34143457,103.68371411,lecture_theatre,Lecture Theatre,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_94b80495826d6bd0,,LT10 (Wee Cho Yaw Plaza),,Wee Cho Yaw Plaza (WCYP),4,1.34179593,103.68339219,lecture_theatre,Lecture Theatre,,needs_review,missing identifier; duplicate title
+poi_44f543f1b048c1fe,,LT10 (Wee Cho Yaw Plaza),ABS-03-LT10,Wee Cho Yaw Plaza (WCYP),3,1.34179772,103.6833921,lecture_theatre,Lecture Theatre,"91 Nanyang Ave, Singapore 639956",needs_review,duplicate title
+poi_dac65fd117e16c6c,,LT2 (Wee Cho Yaw Plaza),ABS-02-LT2,Wee Cho Yaw Plaza (WCYP),2,1.34118214,103.6834996,lecture_theatre,Lecture Theatre,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_44a701ab21ece638,,LT3 (Wee Cho Yaw Plaza),ABS-02-LT3,Wee Cho Yaw Plaza (WCYP),2,1.34143047,103.68337117,lecture_theatre,Lecture Theatre,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_cf05f816b4cbb83a,,LT4 (Wee Cho Yaw Plaza),ABS-02-LT4,Wee Cho Yaw Plaza (WCYP),2,1.34163795,103.68361861,lecture_theatre,Lecture Theatre,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_b1906c944f6af4ef,,LT5 (Wee Cho Yaw Plaza),ABS-02-LT5,Wee Cho Yaw Plaza (WCYP),2,1.34143523,103.68371507,lecture_theatre,Lecture Theatre,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_dd54cc7b17283d64,,LT6 (Wee Cho Yaw Plaza),,Wee Cho Yaw Plaza (WCYP),3,1.34144094,103.68353871,lecture_theatre,Lecture Theatre,,needs_review,missing identifier; duplicate title
+poi_de2fbd5ed232106e,,LT6 (Wee Cho Yaw Plaza),ABS-02-LT6,Wee Cho Yaw Plaza (WCYP),2,1.34144333,103.68353697,lecture_theatre,Lecture Theatre,"91 Nanyang Ave, Singapore 639956",needs_review,duplicate title
+poi_e4f41630eb03f648,,LT7 (Wee Cho Yaw Plaza),ABS-03-LT7,Wee Cho Yaw Plaza (WCYP),3,1.34118234,103.68349982,lecture_theatre,Lecture Theatre,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_795d459d69991c62,,LT8 (Wee Cho Yaw Plaza),ABS-03-LT8,Wee Cho Yaw Plaza (WCYP),3,1.34143048,103.68337104,lecture_theatre,Lecture Theatre,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_03a9a4ea82cad1ff,,LT9 (Wee Cho Yaw Plaza),ABS-03-LT9,Wee Cho Yaw Plaza (WCYP),3,1.34143525,103.68371494,lecture_theatre,Lecture Theatre,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_dcd2849267fbb893,,Seminar Room 1 (Wee Cho Yaw Plaza),ABS-01-SR1,Wee Cho Yaw Plaza (WCYP),1,1.34118345,103.68350098,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_1789f34fda1cfbe4,,Seminar Room 10 (Wee Cho Yaw Plaza),ABS-02-SR10,Wee Cho Yaw Plaza (WCYP),2,1.34267231,103.68338305,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_01863c402d6f1d75,,Seminar Room 11 (Wee Cho Yaw Plaza),ABS-02-SR11,Wee Cho Yaw Plaza (WCYP),2,1.3425742,103.68338871,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_59f3b8d96fa5f9a9,,Seminar Room 12 (Wee Cho Yaw Plaza),ABS-02-SR12,Wee Cho Yaw Plaza (WCYP),2,1.34246225,103.68339864,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_5bf3b6248615b59a,,Seminar Room 13 (Wee Cho Yaw Plaza),ABS-02-SR13,Wee Cho Yaw Plaza (WCYP),2,1.34236461,103.6834104,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_46263e587867511c,,Seminar Room 14 (Wee Cho Yaw Plaza),ABS-03-SR14,Wee Cho Yaw Plaza (WCYP),3,1.34166109,103.68327873,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_82f6a323fbf4f984,,Seminar Room 15 (Wee Cho Yaw Plaza),ABS-03-SR15,Wee Cho Yaw Plaza (WCYP),3,1.34229076,103.68311522,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_219d69696316dfed,,Seminar Room 16 (Wee Cho Yaw Plaza),ABS-04-SR16,Wee Cho Yaw Plaza (WCYP),4,1.34264256,103.68339462,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_c94c410e33b32cb6,,Seminar Room 17 (Wee Cho Yaw Plaza),ABS-04-SR17,Wee Cho Yaw Plaza (WCYP),4,1.34256058,103.68339953,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_dda25c874eb724f3,,Seminar Room 2 (Wee Cho Yaw Plaza),ABS-01-SR2,Wee Cho Yaw Plaza (WCYP),1,1.34143179,103.6833737,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_3b79df48781f5a5d,,Seminar Room 3 (Wee Cho Yaw Plaza),ABS-01-SR3,Wee Cho Yaw Plaza (WCYP),1,1.34166107,103.68327857,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_36484d8832568e89,,Seminar Room 4 (Wee Cho Yaw Plaza),ABS-02-SR4,Wee Cho Yaw Plaza (WCYP),2,1.34229102,103.68311523,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_f4fecbb743db2509,,Seminar Room 5 (Wee Cho Yaw Plaza),ABS-02-SR5,Wee Cho Yaw Plaza (WCYP),2,1.34244496,103.68309549,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_44c52824f10e2f7d,,Seminar Room 6 (Wee Cho Yaw Plaza),ABS-02-SR6,Wee Cho Yaw Plaza (WCYP),2,1.34253772,103.6830872,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_a879a17b3bcb5bad,,Seminar Room 7 (Wee Cho Yaw Plaza),ABS-02-SR7,Wee Cho Yaw Plaza (WCYP),2,1.34277031,103.68307825,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_fec9fdea275ca53e,,Seminar Room 8 (Wee Cho Yaw Plaza),ABS-02-SR8,Wee Cho Yaw Plaza (WCYP),2,1.3428484,103.68322815,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_2fc224fcc8b89a7c,,Seminar Room 9 (Wee Cho Yaw Plaza),ABS-02-SR9,Wee Cho Yaw Plaza (WCYP),2,1.34286903,103.68338352,seminar_room,Seminar Room,"91 Nanyang Ave, Singapore 639956",ready_for_mapping,
+poi_03a74377fabacfb2,,Executive Seminar Room (SCI),CS-02-19,Wee Kim Wee School of Communication and Information (WKWSCI),2,1.34228959,103.67978049,seminar_room,Seminar Room,"31 Nanyang Link, Singapore 637718",ready_for_mapping,
+poi_d71f2a2a11028861,,Lee Foundation LT (SCI),CS-01-19,Wee Kim Wee School of Communication and Information (WKWSCI),1,1.34194128,103.67981268,lecture_theatre,Lecture Theatre,"31 Nanyang Link, Singapore 637718",ready_for_mapping,
+poi_828998eaea838601,,Master's Programme (SCI),CS-02-34,Wee Kim Wee School of Communication and Information (WKWSCI),2,1.34221781,103.68000382,seminar_room,Seminar Room,"31 Nanyang Link, Singapore 637718",ready_for_mapping,
+poi_f03ca7ed230dac82,,Seminar Room 1 (SCI),CS-03-29,Wee Kim Wee School of Communication and Information (WKWSCI),3,1.34222619,103.68000534,seminar_room,Seminar Room,"31 Nanyang Link, Singapore 637718",ready_for_mapping,
+poi_bb8270aa3fa1672b,,Seminar Room 2 (SCI),CS-02-20,Wee Kim Wee School of Communication and Information (WKWSCI),2,1.34236706,103.67985871,seminar_room,Seminar Room,"31 Nanyang Link, Singapore 637718",ready_for_mapping,
+poi_acc681d00fca09b1,,Tutorial Room + 7 (SCI),CS-02-18,Wee Kim Wee School of Communication and Information (WKWSCI),2,1.34222038,103.679708,tutorial_room,Tutorial Room Plus,"31 Nanyang Link, Singapore 637718",ready_for_mapping,
+poi_223be05a365b5731,,Tutorial Room + 8 (SCI),,Wee Kim Wee School of Communication and Information (WKWSCI),2,1.34243991,103.67990133,tutorial_room,Tutorial Room Plus,,needs_review,missing identifier
+poi_2419f9135a8a2398,,Tutorial Room + 9 (SCI),CS-03-31,Wee Kim Wee School of Communication and Information (WKWSCI),3,1.34216156,103.67999039,tutorial_room,Tutorial Room Plus,"31 Nanyang Link, Singapore 637718",ready_for_mapping,

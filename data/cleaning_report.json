@@ -1,0 +1,98 @@
+{
+  "generated_at": "2026-09-08T14:10:47.639941+00:00",
+  "sources": {
+    "ntu_pois_titled.csv": {
+      "sha256": "783b4ebd3bb1c62ef7bfe0a4554425cfe041274f008803f0007e00c71378d4ae",
+      "logical_records": 4918
+    },
+    "ntu_pois_titled.jsonl": {
+      "sha256": "14a5169265624d00c15d20ce5cae8c6a3ff07bb0cdfde07d2f62974119351539",
+      "logical_records": 4918
+    },
+    "sources_match_in_order": true
+  },
+  "normalization": [
+    "Unicode NFKC normalization",
+    "trimmed and collapsed whitespace",
+    "coordinates rounded to at most 8 decimal places",
+    "duplicate type labels removed while preserving order",
+    "column names converted to snake_case in outputs"
+  ],
+  "master": {
+    "source_records": 4918,
+    "clean_records": 4918,
+    "exact_duplicates_removed": 0,
+    "missing_fields": {
+      "title": 0,
+      "identifier": 523,
+      "buildingName": 1049,
+      "floorName": 1049,
+      "lat": 0,
+      "lng": 0,
+      "typeNames": 1347,
+      "description": 1446
+    },
+    "duplicate_identifier_groups": 8,
+    "duplicate_identifiers": {
+      "ART-01-23": [
+        "poi_19c057d8065df1af",
+        "poi_c4f6c35df4b3883e"
+      ],
+      "CS-B1-06": [
+        "poi_dc82af7aa39c74ae",
+        "poi_fb5695f998812e8b"
+      ],
+      "N1.3-B3-23": [
+        "poi_7a4b497e839cc582",
+        "poi_a45332fbb324a1aa"
+      ],
+      "RTP-BX-06-01": [
+        "poi_3551c2483cf66c0c",
+        "poi_6276b950e430adde"
+      ],
+      "RTP-XF-06": [
+        "poi_42fdfadba9f9f926",
+        "poi_000364b3b8d88714"
+      ],
+      "S4-B1B-17": [
+        "poi_eaff22c5b0f63e4b",
+        "poi_0e5ff57200928b6a"
+      ],
+      "SBS-B2N-27D": [
+        "poi_5a02b0d8f6e1e653",
+        "poi_222c0a6f0bdfae1e"
+      ],
+      "SPMS-CBC-02-T2": [
+        "poi_f17978683ab28759",
+        "poi_882d6b202edd5e37"
+      ]
+    }
+  },
+  "venues": {
+    "included_records": 399,
+    "selection_types": [
+      "Lecture Theatre",
+      "Seminar Room",
+      "Tutorial Room",
+      "Tutorial Room Plus"
+    ],
+    "typed_records_before_title_exclusions": 418,
+    "specialist_title_exclusions": 1,
+    "repurposed_i_and_e_exclusions": 18,
+    "review_status": {
+      "needs_review": 96,
+      "ready_for_mapping": 303
+    },
+    "venue_types": {
+      "lecture_theatre": 73,
+      "seminar_room": 121,
+      "tutorial_room": 205
+    },
+    "timetable_venue_is_intentionally_blank": true
+  },
+  "outputs": [
+    "pois_clean.csv",
+    "venues.csv",
+    "cleaning_report.json"
+  ]
+}
