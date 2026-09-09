@@ -7,3 +7,7 @@ node_modules/
 dist/
 .wrangler/
 coverage/
+.venv/
+artifacts/
+.pytest_cache/
+.ruff_cache/
