@@ -1,11 +1,33 @@
 import { env } from "cloudflare:workers";
 import { SELF } from "cloudflare:test";
 import { afterEach, describe, expect, it } from "vitest";
+import app from "../../src/worker/app";
 
 const datasetIds = new Set<string>();
 
 type DatasetState = "active" | "candidate";
 type VenueType = "lecture_theatre" | "seminar_room" | "tutorial_room";
+
+function recordPreparedQueries(database: D1Database): {
+  database: D1Database;
+  queries: string[];
+} {
+  const queries: string[] = [];
+  const proxy = new Proxy(database, {
+    get(target, property) {
+      if (property === "prepare") {
+        return (query: string) => {
+          queries.push(query);
+          return target.prepare(query);
+        };
+      }
+
+      const value = Reflect.get(target, property, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+  return { database: proxy, queries };
+}
 
 async function seedDataset(
   datasetId: string,
@@ -710,6 +732,196 @@ describe("GET /api/venues/:id", () => {
     });
   });
 
+  it.each([
+    ["text", "not-a-mask"],
+    ["zero", 0],
+    ["above the supported range", 8192],
+  ])(
+    "fails closed when an active occupancy week mask is %s and lacks the requested bit",
+    async (_caseName, invalidWeekMask) => {
+      const datasetId = `detail-corrupt-hidden-mask-${String(invalidWeekMask)}`;
+      await seedDataset(datasetId);
+      await seedVenue(datasetId, {
+        venueId: "poi_1",
+        title: "Mapped",
+        timetableCode: "MAPPED",
+      });
+      await seedClassAndBlock(datasetId, {
+        venueId: "poi_1",
+        occupancyFingerprint: "block",
+        classFingerprint: "class",
+        day: "MON",
+        startMinute: 600,
+        endMinute: 660,
+        weekMask: 16,
+        courseCode: "VALID",
+      });
+      await env.DB.prepare("PRAGMA ignore_check_constraints = ON").run();
+      await env.DB.prepare(
+        `UPDATE occupancy_blocks SET week_mask = ?
+         WHERE dataset_id = ? AND fingerprint = 'block'`,
+      )
+        .bind(invalidWeekMask, datasetId)
+        .run();
+
+      const response = await SELF.fetch(
+        "http://local.test/api/venues/poi_1?week=5",
+      );
+
+      expect(response.status).toBe(500);
+      await expect(response.json()).resolves.toEqual({
+        error: {
+          code: "INTERNAL_ERROR",
+          message: "An unexpected error occurred",
+        },
+      });
+    },
+  );
+
+  it("fails closed when a class timetable code maps to another active venue", async () => {
+    const datasetId = "detail-wrong-venue-provenance";
+    await seedDataset(datasetId);
+    await seedVenue(datasetId, {
+      venueId: "poi_1",
+      title: "Requested",
+      timetableCode: "REQUESTED",
+    });
+    await seedVenue(datasetId, {
+      venueId: "poi_2",
+      title: "Different venue",
+      timetableCode: "WRONG",
+    });
+    await seedClassAndBlock(datasetId, {
+      venueId: "poi_1",
+      occupancyFingerprint: "block",
+      classFingerprint: "class",
+      day: "MON",
+      startMinute: 600,
+      endMinute: 660,
+      weekMask: 16,
+      courseCode: "INVALID",
+      timetableCode: "WRONG",
+    });
+
+    const response = await SELF.fetch(
+      "http://local.test/api/venues/poi_1?week=5",
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "An unexpected error occurred",
+      },
+    });
+  });
+
+  it("fails closed when a class timetable code maps only in a candidate dataset", async () => {
+    const activeId = "detail-candidate-alias-active";
+    const candidateId = "detail-candidate-alias-candidate";
+    await seedDataset(activeId);
+    await seedDataset(candidateId, "candidate");
+    await seedVenue(activeId, {
+      venueId: "poi_1",
+      title: "Requested",
+      timetableCode: "REQUESTED",
+    });
+    await seedVenue(candidateId, {
+      venueId: "candidate",
+      title: "Candidate mapping",
+      timetableCode: "CANDIDATE-ONLY",
+    });
+    await seedClassAndBlock(activeId, {
+      venueId: "poi_1",
+      occupancyFingerprint: "block",
+      classFingerprint: "class",
+      day: "MON",
+      startMinute: 600,
+      endMinute: 660,
+      weekMask: 8,
+      courseCode: "INVALID",
+      timetableCode: "CANDIDATE-ONLY",
+    });
+
+    const response = await SELF.fetch(
+      "http://local.test/api/venues/poi_1?week=5",
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "An unexpected error occurred",
+      },
+    });
+  });
+
+  it("fails closed when a class timetable code is unmapped", async () => {
+    const datasetId = "detail-unmapped-class-code";
+    await seedDataset(datasetId);
+    await seedVenue(datasetId, {
+      venueId: "poi_1",
+      title: "Requested",
+      timetableCode: "REQUESTED",
+    });
+    await seedClassAndBlock(datasetId, {
+      venueId: "poi_1",
+      occupancyFingerprint: "block",
+      classFingerprint: "class",
+      day: "MON",
+      startMinute: 600,
+      endMinute: 660,
+      weekMask: 16,
+      courseCode: "INVALID",
+      timetableCode: "UNMAPPED",
+    });
+
+    const response = await SELF.fetch(
+      "http://local.test/api/venues/poi_1?week=5",
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "An unexpected error occurred",
+      },
+    });
+  });
+
+  it.each([
+    ["venue_type", "invalid_type"],
+    ["lat", new Uint8Array([0])],
+  ])(
+    "fails closed when an active venue has corrupt %s",
+    async (column, value) => {
+      const datasetId = `detail-corrupt-venue-${column}`;
+      await seedDataset(datasetId);
+      await seedVenue(datasetId, {
+        venueId: "poi_1",
+        title: "Mapped",
+        timetableCode: "MAPPED",
+      });
+      const statement =
+        column === "venue_type"
+          ? "UPDATE venues SET venue_type = ? WHERE dataset_id = ? AND venue_id = 'poi_1'"
+          : "UPDATE venues SET lat = ? WHERE dataset_id = ? AND venue_id = 'poi_1'";
+      await env.DB.prepare(statement).bind(value, datasetId).run();
+
+      const response = await SELF.fetch(
+        "http://local.test/api/venues/poi_1?week=5",
+      );
+
+      expect(response.status).toBe(500);
+      await expect(response.json()).resolves.toEqual({
+        error: {
+          code: "INTERNAL_ERROR",
+          message: "An unexpected error occurred",
+        },
+      });
+    },
+  );
+
   it("fails closed when a linked class has a reversed interval", async () => {
     const datasetId = "detail-corrupt-class-interval";
     await seedDataset(datasetId);
@@ -814,4 +1026,48 @@ describe("GET /api/venues/:id", () => {
       },
     });
   });
+});
+
+describe("venue endpoint query counts", () => {
+  it.each([
+    ["buildings", "http://local.test/api/buildings", 1],
+    ["directory", "http://local.test/api/venues", 2],
+    ["detail", "http://local.test/api/venues/poi_1?week=5", 2],
+  ])(
+    "uses a constant number of data queries for %s",
+    async (endpoint, url, expectedDataQueries) => {
+      const datasetId = `query-count-${endpoint}`;
+      await seedDataset(datasetId);
+      await seedVenue(datasetId, {
+        venueId: "poi_1",
+        title: "Mapped",
+        timetableCode: "MAPPED",
+      });
+      await seedClassAndBlock(datasetId, {
+        venueId: "poi_1",
+        occupancyFingerprint: "block",
+        classFingerprint: "class",
+        day: "MON",
+        startMinute: 600,
+        endMinute: 660,
+        weekMask: 16,
+        courseCode: "VALID",
+        timetableCode: "MAPPED",
+      });
+      const recorded = recordPreparedQueries(env.DB);
+
+      const response = await app.request(url, {}, { DB: recorded.database });
+
+      expect(response.status).toBe(200);
+      const metadataQueries = recorded.queries.filter((query) =>
+        query.includes("FROM app_state"),
+      );
+      const dataQueries = recorded.queries.filter(
+        (query) => !query.includes("FROM app_state"),
+      );
+      expect(metadataQueries).toHaveLength(1);
+      expect(dataQueries).toHaveLength(expectedDataQueries);
+      expect(recorded.queries).toHaveLength(expectedDataQueries + 1);
+    },
+  );
 });

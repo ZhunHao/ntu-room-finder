@@ -298,6 +298,7 @@ const scheduleRowSchema = z.union([
     class_start_minute: z.number().int().min(0).max(1439),
     class_end_minute: z.number().int().min(1).max(1440),
     class_week_mask: z.number().int().min(1).max(8191),
+    source_venue_id: z.string().nullable(),
   }),
   z.object({
     occupancy_fingerprint: z.string(),
@@ -317,6 +318,7 @@ const scheduleRowSchema = z.union([
     class_start_minute: z.null(),
     class_end_minute: z.null(),
     class_week_mask: z.null(),
+    source_venue_id: z.null(),
   }),
 ]);
 
@@ -351,7 +353,8 @@ export async function listVenueSchedule(
         class_meetings.original_remark,
         class_meetings.start_minute AS class_start_minute,
         class_meetings.end_minute AS class_end_minute,
-        class_meetings.week_mask AS class_week_mask
+        class_meetings.week_mask AS class_week_mask,
+        source_alias.venue_id AS source_venue_id
       FROM occupancy_blocks
       LEFT JOIN occupancy_sources
         ON occupancy_sources.dataset_id = occupancy_blocks.dataset_id
@@ -359,9 +362,11 @@ export async function listVenueSchedule(
       LEFT JOIN class_meetings
         ON class_meetings.dataset_id = occupancy_sources.dataset_id
        AND class_meetings.fingerprint = occupancy_sources.class_fingerprint
+      LEFT JOIN venue_aliases AS source_alias
+        ON source_alias.dataset_id = class_meetings.dataset_id
+       AND source_alias.timetable_code = class_meetings.timetable_code
       WHERE occupancy_blocks.dataset_id = ?
         AND occupancy_blocks.venue_id = ?
-        AND (occupancy_blocks.week_mask & ?) != 0
       ORDER BY
         CASE occupancy_blocks.day
           WHEN 'MON' THEN 1 WHEN 'TUE' THEN 2 WHEN 'WED' THEN 3
@@ -376,19 +381,36 @@ export async function listVenueSchedule(
         class_meetings.class_group,
         class_meetings.fingerprint`,
     )
-    .bind(datasetId, venueId, weekBit)
+    .bind(datasetId, venueId)
     .all();
 
-  const blocks = new Map<string, VenueScheduleRecord>();
-  const courseRefKeys = new Map<string, Set<string>>();
-  for (const rawRow of rawRows) {
-    const row = scheduleRowSchema.parse(rawRow);
+  const rows = rawRows.map((rawRow) => scheduleRowSchema.parse(rawRow));
+  const validatedRows = rows.map((row) => {
     if (row.block_start_minute >= row.block_end_minute) {
       throw new Error("Invalid occupancy block interval");
     }
     if (row.class_fingerprint === null) {
       throw new Error("Occupancy block has no valid source");
     }
+    if (
+      row.source_class_fingerprint !== row.class_fingerprint ||
+      row.source_venue_id !== venueId ||
+      row.class_start_minute >= row.class_end_minute ||
+      row.class_day !== row.day ||
+      row.class_start_minute !== row.block_start_minute ||
+      row.class_end_minute !== row.block_end_minute ||
+      row.class_week_mask !== row.block_week_mask
+    ) {
+      throw new Error("Invalid occupancy source integrity");
+    }
+    return row;
+  });
+
+  const blocks = new Map<string, VenueScheduleRecord>();
+  const courseRefKeys = new Map<string, Set<string>>();
+  for (const row of validatedRows) {
+    if ((row.block_week_mask & weekBit) === 0) continue;
+
     let record = blocks.get(row.occupancy_fingerprint);
     if (record === undefined) {
       record = {
@@ -402,16 +424,6 @@ export async function listVenueSchedule(
       };
       blocks.set(row.occupancy_fingerprint, record);
       courseRefKeys.set(row.occupancy_fingerprint, new Set());
-    }
-    if (
-      row.source_class_fingerprint !== row.class_fingerprint ||
-      row.class_start_minute >= row.class_end_minute ||
-      row.class_day !== row.day ||
-      row.class_start_minute !== row.block_start_minute ||
-      row.class_end_minute !== row.block_end_minute ||
-      row.class_week_mask !== row.block_week_mask
-    ) {
-      throw new Error("Invalid occupancy source integrity");
     }
     const courseRef: CourseReference = {
       courseCode: row.course_code,
