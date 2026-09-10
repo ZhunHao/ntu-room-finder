@@ -152,6 +152,21 @@ describe("versioned D1 schema", () => {
     ]);
   });
 
+  it("stores a database-backed publication attempt owner", async () => {
+    const { results } = await env.DB.prepare(
+      "PRAGMA table_info(dataset_versions)",
+    ).all<{ name: string; notnull: number }>();
+
+    expect(results).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: "publication_attempt_id",
+          notnull: 0,
+        }),
+      ]),
+    );
+  });
+
   it("rejects invalid singleton keys", async () => {
     await expect(
       env.DB.prepare("INSERT INTO app_state (key, value) VALUES (?, NULL)")

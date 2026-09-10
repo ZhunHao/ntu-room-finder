@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { readFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -127,6 +128,12 @@ function quote(value) {
   return `'${value.replaceAll("'", "''")}'`;
 }
 
+function attemptPredicate(publicationAttemptId) {
+  return publicationAttemptId == null
+    ? "publication_attempt_id IS NULL"
+    : `publication_attempt_id = ${quote(publicationAttemptId)}`;
+}
+
 function parseJson(stdout, purpose) {
   let parsed;
   try {
@@ -214,8 +221,15 @@ export async function publishDataset(options, dependencies = {}) {
     dependencies.projectDirectory ??
     resolve(fileURLToPath(new URL("..", import.meta.url)));
   if (options.remote) await rejectRemoteSentinel(options.database, projectDir);
+  const publicationAttemptId =
+    dependencies.publicationAttemptId ?? randomUUID();
+  if (!/^[A-Za-z0-9._-]{1,128}$/.test(publicationAttemptId)) {
+    throw new Error("Publication attempt ID is unsafe");
+  }
   const rendered = await (dependencies.renderBundle ?? renderBundle)(
     options.bundle,
+    undefined,
+    { publicationAttemptId },
   );
   if (!ID_RE.test(rendered.datasetId) || !SHA_RE.test(rendered.contentSha256)) {
     throw new Error("Renderer produced an unsafe dataset identity");
@@ -264,7 +278,7 @@ export async function publishDataset(options, dependencies = {}) {
       await wrangler(
         [
           "--command",
-          `UPDATE dataset_versions SET state = 'failed' WHERE dataset_id = ${quote(rendered.datasetId)} AND state = 'candidate'`,
+          `UPDATE dataset_versions SET state = 'failed' WHERE dataset_id = ${quote(rendered.datasetId)} AND content_sha256 = ${quote(rendered.contentSha256)} AND state = 'candidate' AND publication_attempt_id = ${quote(publicationAttemptId)}`,
         ],
         "recording failed candidate state",
       );
@@ -280,7 +294,7 @@ export async function publishDataset(options, dependencies = {}) {
   try {
     const preflight = (
       await jsonCommand(
-        `SELECT dataset_id, state, content_sha256 FROM dataset_versions WHERE dataset_id = ${quote(rendered.datasetId)} OR content_sha256 = ${quote(rendered.contentSha256)} ORDER BY dataset_id`,
+        `SELECT dataset_id, state, content_sha256, publication_attempt_id FROM dataset_versions WHERE dataset_id = ${quote(rendered.datasetId)} OR content_sha256 = ${quote(rendered.contentSha256)} ORDER BY dataset_id`,
         "dataset preflight",
       )
     )[0].results;
@@ -313,7 +327,9 @@ export async function publishDataset(options, dependencies = {}) {
 
     let resumed = false;
     if (same?.state === "candidate") {
-      ownsCandidate = true;
+      if (same.publication_attempt_id === publicationAttemptId) {
+        ownsCandidate = true;
+      }
       try {
         await validate();
         resumed = true;
@@ -322,13 +338,17 @@ export async function publishDataset(options, dependencies = {}) {
         );
       } catch (error) {
         if (/Wrangler failed/.test(error.message)) throw error;
-        await wrangler(
-          [
-            "--command",
-            `DELETE FROM dataset_versions WHERE dataset_id = ${quote(rendered.datasetId)} AND content_sha256 = ${quote(rendered.contentSha256)} AND state = 'candidate'`,
-          ],
-          "removing incomplete candidate",
-        );
+        const removed = (
+          await jsonCommand(
+            `DELETE FROM dataset_versions WHERE dataset_id = ${quote(rendered.datasetId)} AND content_sha256 = ${quote(rendered.contentSha256)} AND state = 'candidate' AND ${attemptPredicate(same.publication_attempt_id)} RETURNING dataset_id`,
+            "removing incomplete candidate",
+          )
+        )[0].results;
+        if (removed.length !== 1) {
+          throw new Error(
+            `Dataset ${rendered.datasetId} changed during incomplete-candidate takeover`,
+          );
+        }
         ownsCandidate = false;
       }
     } else if (same?.state === "failed") {

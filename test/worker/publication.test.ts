@@ -381,6 +381,38 @@ describe("D1 SQL renderer", () => {
     );
   });
 
+  it("rejects oversized escaped manifest metadata and removes owned temp output", async () => {
+    const root = await tempRoot();
+    const { bundle } = await writeBundle(root, {
+      manifestMutation: (manifest) => {
+        (manifest.validation as JsonRecord).warnings = ["界".repeat(40_000)];
+      },
+    });
+    const prefix = "ntu-room-finder-sql-";
+    const before = new Set(
+      (await readdir(tmpdir())).filter((name) => name.startsWith(prefix)),
+    );
+
+    try {
+      await expect(renderBundle(bundle)).rejects.toThrow(
+        /000-dataset\.sql.*manifest_json.*\d+ bytes.*100000 bytes/i,
+      );
+      const after = (await readdir(tmpdir())).filter((name) =>
+        name.startsWith(prefix),
+      );
+      expect(new Set(after)).toEqual(before);
+    } finally {
+      const leaked = (await readdir(tmpdir())).filter(
+        (name) => name.startsWith(prefix) && !before.has(name),
+      );
+      await Promise.all(
+        leaked.map((name) =>
+          rm(join(tmpdir(), name), { recursive: true, force: true }),
+        ),
+      );
+    }
+  });
+
   it("rejects tampered content and invalid or unpublishable manifests", async () => {
     const root = await tempRoot();
     const valid = await writeBundle(join(root, "tampered"));
@@ -1034,6 +1066,128 @@ describe.sequential("local D1 publication", () => {
         replacement_venues: 0,
       },
     ]);
+  });
+
+  it("does not mark a replacement attempt failed after losing import ownership", async () => {
+    const root = await tempRoot();
+    const persistTo = join(root, "state");
+    const candidate = await writeBundle(root, {
+      acadsem: "race;import-owner",
+    });
+    await prepareDatabase(persistTo);
+    const attemptA = "publication-attempt-a";
+    const attemptB = "publication-attempt-b";
+    const renderedA = await renderBundle(
+      candidate.bundle,
+      join(root, "attempt-a"),
+      { publicationAttemptId: attemptA },
+    );
+    const renderedB = await renderBundle(
+      candidate.bundle,
+      join(root, "attempt-b"),
+      { publicationAttemptId: attemptB },
+    );
+    const collidingFile = renderedA.files.find((name: string) =>
+      name.includes("venues"),
+    )!;
+    let replaced = false;
+
+    await expect(
+      publishDataset(
+        {
+          bundle: candidate.bundle,
+          database: "ntu-room-finder",
+          local: true,
+          remote: false,
+          mode: "--local",
+          persistTo,
+        },
+        {
+          projectDirectory: projectRoot,
+          publicationAttemptId: attemptA,
+          keepRenderedOutput: true,
+          renderBundle: async () => renderedA,
+          execFile: async (command: string, args: string[]) => {
+            const fileIndex = args.indexOf("--file");
+            if (
+              !replaced &&
+              fileIndex !== -1 &&
+              basename(args[fileIndex + 1]) === collidingFile
+            ) {
+              replaced = true;
+              await runWrangler([
+                "d1",
+                "execute",
+                "ntu-room-finder",
+                "--local",
+                "--persist-to",
+                persistTo,
+                "--command",
+                `DELETE FROM dataset_versions WHERE dataset_id = '${candidate.datasetId}'`,
+              ]);
+              await runWrangler([
+                "d1",
+                "execute",
+                "ntu-room-finder",
+                "--local",
+                "--persist-to",
+                persistTo,
+                "--file",
+                join(renderedB.outputDirectory, "000-dataset.sql"),
+              ]);
+              await runWrangler([
+                "d1",
+                "execute",
+                "ntu-room-finder",
+                "--local",
+                "--persist-to",
+                persistTo,
+                "--file",
+                join(renderedB.outputDirectory, collidingFile),
+              ]);
+            }
+            return execFileAsync(command, args, {
+              cwd: projectRoot,
+              maxBuffer: 20 * 1024 * 1024,
+            });
+          },
+        },
+      ),
+    ).rejects.toThrow(/publication validation count mismatch/i);
+
+    expect(replaced).toBe(true);
+    expect(
+      await queryDatabase(
+        persistTo,
+        `SELECT state, publication_attempt_id
+         FROM dataset_versions
+         WHERE dataset_id = '${candidate.datasetId}'`,
+      ),
+    ).toEqual([{ state: "candidate", publication_attempt_id: attemptB }]);
+
+    const completed = await publishDataset(
+      {
+        bundle: candidate.bundle,
+        database: "ntu-room-finder",
+        local: true,
+        remote: false,
+        mode: "--local",
+        persistTo,
+      },
+      {
+        projectDirectory: projectRoot,
+        publicationAttemptId: attemptB,
+      },
+    );
+    expect(completed.datasetId).toBe(candidate.datasetId);
+    expect(
+      await queryDatabase(
+        persistTo,
+        `SELECT state, publication_attempt_id
+         FROM dataset_versions
+         WHERE dataset_id = '${candidate.datasetId}'`,
+      ),
+    ).toEqual([{ state: "active", publication_attempt_id: attemptB }]);
   });
 
   it("accepts a matching dataset activated by another publisher", async () => {

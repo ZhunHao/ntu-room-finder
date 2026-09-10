@@ -4,6 +4,7 @@ CREATE TABLE dataset_versions (
   dataset_id TEXT PRIMARY KEY,
   acadsem TEXT NOT NULL,
   state TEXT NOT NULL CHECK (state IN ('candidate', 'active', 'failed', 'retained')),
+  publication_attempt_id TEXT,
   source_timestamp TEXT NOT NULL,
   content_sha256 TEXT NOT NULL UNIQUE,
   manifest_json TEXT NOT NULL,

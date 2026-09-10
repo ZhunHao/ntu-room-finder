@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { createHash } from "node:crypto";
-import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,6 +26,7 @@ const VENUE_TYPES = new Set([
 ]);
 const MAX_INSERT_ROWS = 500;
 const MAX_SQL_BYTES = 100_000;
+const PUBLICATION_ATTEMPT_PATTERN = /^[A-Za-z0-9._-]{1,128}$/;
 
 const TABLES = [
   {
@@ -426,13 +427,25 @@ function normalizeAcadsem(acadsem) {
   );
 }
 
-function renderInsert(table, columns, tuples) {
-  return `INSERT INTO ${table} (${columns.join(", ")}) VALUES\n${tuples.join(",\n")};\n`;
+function attemptCondition(publicationAttemptId) {
+  return publicationAttemptId === null
+    ? "publication_attempt_id IS NULL"
+    : `publication_attempt_id = ${sqlString(publicationAttemptId)}`;
 }
 
-function renderInsertChunks(table, rows, datasetId) {
-  const prefix = `INSERT INTO ${table.table} (${table.columns.join(", ")}) VALUES\n`;
-  const suffix = ";\n";
+function renderInsert(table, tuples, suffix) {
+  return `INSERT INTO ${table.table} (${table.columns.join(", ")})\nSELECT * FROM (VALUES\n${tuples.join(",\n")}${suffix}`;
+}
+
+function renderInsertChunks(
+  table,
+  rows,
+  datasetId,
+  contentSha256,
+  publicationAttemptId,
+) {
+  const prefix = `INSERT INTO ${table.table} (${table.columns.join(", ")})\nSELECT * FROM (VALUES\n`;
+  const suffix = `\n)\nWHERE EXISTS (\n  SELECT 1 FROM dataset_versions\n  WHERE dataset_id = ${sqlString(datasetId)}\n    AND content_sha256 = ${sqlString(contentSha256)}\n    AND state = 'candidate'\n    AND ${attemptCondition(publicationAttemptId)}\n);\n`;
   const baseBytes = Buffer.byteLength(prefix + suffix, "utf8");
   const chunks = [];
   let tuples = [];
@@ -454,7 +467,7 @@ function renderInsertChunks(table, rows, datasetId) {
       tuples.length >= MAX_INSERT_ROWS ||
       statementBytes + delimiterBytes + tupleBytes >= MAX_SQL_BYTES
     ) {
-      chunks.push(renderInsert(table.table, table.columns, tuples));
+      chunks.push(renderInsert(table, tuples, suffix));
       tuples = [];
       statementBytes = baseBytes;
     }
@@ -462,7 +475,7 @@ function renderInsertChunks(table, rows, datasetId) {
     tuples.push(tuple);
   });
   if (tuples.length > 0) {
-    chunks.push(renderInsert(table.table, table.columns, tuples));
+    chunks.push(renderInsert(table, tuples, suffix));
   }
   return chunks;
 }
@@ -693,54 +706,86 @@ async function loadBundle(bundleDirectory) {
   };
 }
 
-export async function renderBundle(bundleDirectory, outputDirectory) {
+export async function renderBundle(
+  bundleDirectory,
+  outputDirectory,
+  options = {},
+) {
   if (typeof bundleDirectory !== "string" || bundleDirectory.length === 0) {
     throw new Error("A bundle directory is required");
   }
+  const publicationAttemptId = options.publicationAttemptId ?? null;
+  if (
+    publicationAttemptId !== null &&
+    (typeof publicationAttemptId !== "string" ||
+      !PUBLICATION_ATTEMPT_PATTERN.test(publicationAttemptId))
+  ) {
+    throw new Error("Publication attempt ID is unsafe");
+  }
   const loaded = await loadBundle(bundleDirectory);
+  const ownsOutput = !outputDirectory;
   const output = outputDirectory
     ? resolve(outputDirectory)
     : await mkdtemp(join(tmpdir(), "ntu-room-finder-sql-"));
   if (outputDirectory) await mkdir(output, { recursive: false });
 
-  const files = [];
-  const datasetSql = `-- manifest_json stores the exact validated manifest.json bytes.\nINSERT INTO dataset_versions (\n  dataset_id, acadsem, state, source_timestamp, content_sha256,\n  manifest_json, created_at, activated_at\n) VALUES (\n  ${sqlString(loaded.datasetId)}, ${sqlString(loaded.manifest.acadsem)}, 'candidate',\n  ${sqlString(loaded.manifest.source_timestamp)}, ${sqlString(loaded.contentSha256)},\n  ${sqlString(loaded.manifest.rawText)}, ${sqlString(loaded.manifest.source_timestamp)}, NULL\n);\n`;
-  await writeFile(join(output, "000-dataset.sql"), datasetSql);
-  files.push("000-dataset.sql");
-
-  let sequence = 1;
-  for (const table of TABLES) {
-    const rows = loaded.rowsByKey[table.key];
-    const chunks = renderInsertChunks(table, rows, loaded.datasetId);
-    for (const [chunkIndex, sql] of chunks.entries()) {
-      if (sequence > 899) fail("bundle requires more than 899 import files");
-      const filename = `${String(sequence).padStart(3, "0")}-${table.slug}-${String(chunkIndex + 1).padStart(3, "0")}.sql`;
-      await writeFile(join(output, filename), sql);
-      files.push(filename);
-      sequence += 1;
+  try {
+    const files = [];
+    const datasetSql = `-- manifest_json stores the exact validated manifest.json bytes.\nINSERT INTO dataset_versions (\n  dataset_id, acadsem, state, publication_attempt_id, source_timestamp, content_sha256,\n  manifest_json, created_at, activated_at\n) VALUES (\n  ${sqlString(loaded.datasetId)}, ${sqlString(loaded.manifest.acadsem)}, 'candidate', ${publicationAttemptId === null ? "NULL" : sqlString(publicationAttemptId)},\n  ${sqlString(loaded.manifest.source_timestamp)}, ${sqlString(loaded.contentSha256)},\n  ${sqlString(loaded.manifest.rawText)}, ${sqlString(loaded.manifest.source_timestamp)}, NULL\n);\n`;
+    const datasetBytes = Buffer.byteLength(datasetSql, "utf8");
+    if (datasetBytes >= MAX_SQL_BYTES) {
+      fail(
+        `000-dataset.sql manifest_json statement renders to ${datasetBytes} bytes; D1 statements must be less than ${MAX_SQL_BYTES} bytes`,
+      );
     }
+    await writeFile(join(output, "000-dataset.sql"), datasetSql);
+    files.push("000-dataset.sql");
+
+    let sequence = 1;
+    for (const table of TABLES) {
+      const rows = loaded.rowsByKey[table.key];
+      const chunks = renderInsertChunks(
+        table,
+        rows,
+        loaded.datasetId,
+        loaded.contentSha256,
+        publicationAttemptId,
+      );
+      for (const [chunkIndex, sql] of chunks.entries()) {
+        if (sequence > 899) fail("bundle requires more than 899 import files");
+        const filename = `${String(sequence).padStart(3, "0")}-${table.slug}-${String(chunkIndex + 1).padStart(3, "0")}.sql`;
+        await writeFile(join(output, filename), sql);
+        files.push(filename);
+        sequence += 1;
+      }
+    }
+
+    const counts = Object.fromEntries(
+      TABLES.map((table) => [table.key, loaded.rowsByKey[table.key].length]),
+    );
+    await writeFile(
+      join(output, "900-validate.sql"),
+      buildValidationSql(loaded.datasetId, loaded.contentSha256, counts),
+    );
+    await writeFile(
+      join(output, "999-activate.sql"),
+      buildActivationSql(loaded.datasetId, loaded.contentSha256, counts),
+    );
+    files.push("900-validate.sql", "999-activate.sql");
+
+    return {
+      contentSha256: loaded.contentSha256,
+      counts,
+      datasetId: loaded.datasetId,
+      files,
+      outputDirectory: output,
+    };
+  } catch (error) {
+    if (ownsOutput) {
+      await rm(output, { recursive: true, force: true }).catch(() => {});
+    }
+    throw error;
   }
-
-  const counts = Object.fromEntries(
-    TABLES.map((table) => [table.key, loaded.rowsByKey[table.key].length]),
-  );
-  await writeFile(
-    join(output, "900-validate.sql"),
-    buildValidationSql(loaded.datasetId, loaded.contentSha256, counts),
-  );
-  await writeFile(
-    join(output, "999-activate.sql"),
-    buildActivationSql(loaded.datasetId, loaded.contentSha256, counts),
-  );
-  files.push("900-validate.sql", "999-activate.sql");
-
-  return {
-    contentSha256: loaded.contentSha256,
-    counts,
-    datasetId: loaded.datasetId,
-    files,
-    outputDirectory: output,
-  };
 }
 
 function parseRenderArgs(argv) {
