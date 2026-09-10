@@ -11,7 +11,9 @@
     "test:unit": "vitest run --config vitest.config.ts",
     "test:worker": "vitest run --config vitest.worker.config.ts",
     "test:watch": "vitest --config vitest.config.ts",
-    "cf:typegen": "wrangler types"
+    "cf:typegen": "wrangler types",
+    "bundle:sql": "node scripts/render-d1-sql.mjs",
+    "publish:local": "node scripts/publish-dataset.mjs --database ntu-room-finder --local"
   },
   "dependencies": {
     "hono": "4.13.7",
@@ -24,6 +26,7 @@
     "@cloudflare/vite-plugin": "1.54.5",
     "@cloudflare/vitest-plugin": "1.1.6",
     "@testing-library/react": "16.3.3",
+    "@types/node": "22.20.2",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
     "@vitejs/plugin-react": "6.1.1",
