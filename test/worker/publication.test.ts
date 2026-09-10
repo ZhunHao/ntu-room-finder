@@ -388,29 +388,25 @@ describe("D1 SQL renderer", () => {
         (manifest.validation as JsonRecord).warnings = ["界".repeat(40_000)];
       },
     });
-    const prefix = "ntu-room-finder-sql-";
-    const before = new Set(
-      (await readdir(tmpdir())).filter((name) => name.startsWith(prefix)),
-    );
+    const ownedTemp = join(root, "renderer-temp");
+    await mkdir(ownedTemp);
 
-    try {
-      await expect(renderBundle(bundle)).rejects.toThrow(
+    await expect(
+      execFileAsync("node", ["scripts/render-d1-sql.mjs", "--bundle", bundle], {
+        cwd: projectRoot,
+        env: {
+          ...process.env,
+          TMPDIR: ownedTemp,
+          TMP: ownedTemp,
+          TEMP: ownedTemp,
+        },
+      }),
+    ).rejects.toMatchObject({
+      stderr: expect.stringMatching(
         /000-dataset\.sql.*manifest_json.*\d+ bytes.*100000 bytes/i,
-      );
-      const after = (await readdir(tmpdir())).filter((name) =>
-        name.startsWith(prefix),
-      );
-      expect(new Set(after)).toEqual(before);
-    } finally {
-      const leaked = (await readdir(tmpdir())).filter(
-        (name) => name.startsWith(prefix) && !before.has(name),
-      );
-      await Promise.all(
-        leaked.map((name) =>
-          rm(join(tmpdir(), name), { recursive: true, force: true }),
-        ),
-      );
-    }
+      ),
+    });
+    await expect(readdir(ownedTemp)).resolves.toEqual([]);
   });
 
   it("rejects tampered content and invalid or unpublishable manifests", async () => {
