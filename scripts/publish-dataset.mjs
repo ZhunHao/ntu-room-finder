@@ -192,6 +192,23 @@ function wrapCommandError(error, purpose) {
   );
 }
 
+function importFilesInOrder(files) {
+  return files
+    .map((filename) => {
+      const match = /^(\d{3})-.*\.sql$/.exec(filename);
+      return match
+        ? { filename, sequence: Number.parseInt(match[1], 10) }
+        : null;
+    })
+    .filter((file) => file && file.sequence >= 0 && file.sequence <= 899)
+    .sort(
+      (left, right) =>
+        left.sequence - right.sequence ||
+        left.filename.localeCompare(right.filename),
+    )
+    .map((file) => file.filename);
+}
+
 export async function publishDataset(options, dependencies = {}) {
   const projectDir =
     dependencies.projectDirectory ??
@@ -323,9 +340,7 @@ export async function publishDataset(options, dependencies = {}) {
     }
 
     if (!resumed) {
-      for (const filename of rendered.files.filter(
-        (f) => f >= "000" && f <= "899",
-      )) {
+      for (const filename of importFilesInOrder(rendered.files)) {
         await wrangler(
           ["--file", resolve(rendered.outputDirectory, filename)],
           `importing ${filename}`,

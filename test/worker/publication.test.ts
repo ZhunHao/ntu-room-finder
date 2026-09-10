@@ -5,16 +5,17 @@ import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { mkdtemp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error The publication CLI intentionally remains plain Node.js ESM.
 import { CONTENT_FILES, renderBundle } from "../../scripts/render-d1-sql.mjs";
 // @ts-expect-error The publication CLI intentionally remains plain Node.js ESM.
-import { parsePublishArgs } from "../../scripts/publish-dataset.mjs";
+import * as publication from "../../scripts/publish-dataset.mjs";
 
 const execFileAsync = promisify(execFile);
 const projectRoot = resolve(import.meta.dirname, "../..");
+const { parsePublishArgs, publishDataset } = publication;
 
 type JsonRecord = Record<string, unknown>;
 
@@ -437,6 +438,112 @@ describe("publisher arguments", () => {
   });
 });
 
+describe("publication orchestration", () => {
+  it("imports the highest numbered 899 data file", async () => {
+    const root = await tempRoot();
+    const datasetId = "AY_2026_27_S1_aaaaaaaaaaaaaaaa";
+    const hash = "a".repeat(64);
+    const counts = {
+      calendar_days: 0,
+      venues: 0,
+      venue_aliases: 0,
+      class_meetings: 0,
+      occupancy_blocks: 0,
+      occupancy_sources: 0,
+    };
+    const validationRow = {
+      dataset_row_count: 1,
+      candidate_match_count: 1,
+      ...Object.fromEntries(
+        Object.entries(counts).flatMap(([key, count]) => [
+          [`expected_${key}`, count],
+          [`${key}_count`, count],
+        ]),
+      ),
+      foreign_key_violations: 0,
+      calendar_integrity_violations: 0,
+      venue_integrity_violations: 0,
+      alias_integrity_violations: 0,
+      class_integrity_violations: 0,
+      occupancy_integrity_violations: 0,
+      source_integrity_violations: 0,
+      sourceless_blocks: 0,
+    };
+    const executedFiles: string[] = [];
+
+    await publishDataset(
+      {
+        bundle: "unused",
+        database: "test-db",
+        local: true,
+        remote: false,
+        mode: "--local",
+      },
+      {
+        projectDirectory: root,
+        keepRenderedOutput: true,
+        renderBundle: async () => ({
+          contentSha256: hash,
+          counts,
+          datasetId,
+          files: [
+            "000-dataset.sql",
+            "899-final-data.sql",
+            "900-validate.sql",
+            "999-activate.sql",
+          ],
+          outputDirectory: root,
+        }),
+        execFile: async (_command: string, args: string[]) => {
+          const fileIndex = args.indexOf("--file");
+          if (fileIndex !== -1) {
+            const filename = basename(args[fileIndex + 1]);
+            executedFiles.push(filename);
+            if (filename === "900-validate.sql") {
+              return {
+                stdout: JSON.stringify([
+                  { success: true, results: [validationRow] },
+                ]),
+                stderr: "",
+              };
+            }
+            return { stdout: "", stderr: "" };
+          }
+          const sql = args[args.indexOf("--command") + 1];
+          if (sql.startsWith("SELECT dataset_id")) {
+            return {
+              stdout: JSON.stringify([{ success: true, results: [] }]),
+              stderr: "",
+            };
+          }
+          return {
+            stdout: JSON.stringify([
+              {
+                success: true,
+                results: [
+                  {
+                    active_dataset_id: datasetId,
+                    state: "active",
+                    content_sha256: hash,
+                  },
+                ],
+              },
+            ]),
+            stderr: "",
+          };
+        },
+      },
+    );
+
+    expect(executedFiles).toEqual([
+      "000-dataset.sql",
+      "899-final-data.sql",
+      "900-validate.sql",
+      "999-activate.sql",
+    ]);
+  });
+});
+
 describe.sequential("local D1 publication", () => {
   it("publishes, preserves apostrophes, and makes an identical active bundle a no-op", async () => {
     const root = await tempRoot();
@@ -577,6 +684,45 @@ describe.sequential("local D1 publication", () => {
       ),
     ).toEqual([{ value: resume.datasetId }]);
     expect(rendered.contentSha256).toBe(incomplete.hash);
+  });
+
+  it("resumes an intact candidate after manifest metadata and formatting change", async () => {
+    const root = await tempRoot();
+    const persistTo = join(root, "state");
+    const candidate = await writeBundle(root, { acadsem: "resume;metadata" });
+    await prepareDatabase(persistTo);
+    const sqlDirectory = join(root, "candidate-sql");
+    await renderBundle(candidate.bundle, sqlDirectory);
+    for (const filename of (await readdir(sqlDirectory)).filter(
+      (name) => Number.parseInt(name.slice(0, 3), 10) <= 899,
+    )) {
+      await runWrangler([
+        "d1",
+        "execute",
+        "ntu-room-finder",
+        "--local",
+        "--persist-to",
+        persistTo,
+        "--file",
+        join(sqlDirectory, filename),
+      ]);
+    }
+
+    const manifestPath = join(candidate.bundle, "manifest.json");
+    const manifest = JSON.parse(
+      await readFile(manifestPath, "utf8"),
+    ) as JsonRecord;
+    manifest.source_timestamp = "2026-09-11T00:00:00Z";
+    await writeFile(manifestPath, JSON.stringify(manifest));
+
+    const resumed = await publish(candidate.bundle, persistTo);
+    expect(resumed.stdout).toMatch(/resuming intact candidate/i);
+    expect(
+      await queryDatabase(
+        persistTo,
+        "SELECT value FROM app_state WHERE key = 'active_dataset_id'",
+      ),
+    ).toEqual([{ value: candidate.datasetId }]);
   });
 
   it("rejects retained versions and dataset-ID hash mismatches", async () => {
