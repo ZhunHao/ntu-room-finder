@@ -116,8 +116,6 @@ async function seedClassAndBlock(
   datasetId: string,
   {
     venueId,
-    occupancyFingerprint,
-    classFingerprint,
     day,
     startMinute,
     endMinute,
@@ -130,8 +128,6 @@ async function seedClassAndBlock(
     originalRemark = "Teaching Wk5",
   }: {
     venueId: string;
-    occupancyFingerprint: string;
-    classFingerprint: string;
     day: "MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT";
     startMinute: number;
     endMinute: number;
@@ -143,7 +139,25 @@ async function seedClassAndBlock(
     timetableCode?: string;
     originalRemark?: string;
   },
-): Promise<void> {
+): Promise<{ occupancyFingerprint: string; classFingerprint: string }> {
+  const occupancyFingerprint = [
+    venueId,
+    day,
+    startMinute,
+    endMinute,
+    weekMask,
+  ].join("|");
+  const classFingerprint = [
+    courseCode,
+    classIndex,
+    classType,
+    classGroup,
+    day,
+    startMinute,
+    endMinute,
+    timetableCode,
+    weekMask,
+  ].join("|");
   await env.DB.prepare(
     `INSERT INTO class_meetings (
       dataset_id, fingerprint, course_code, class_index, class_type,
@@ -188,6 +202,7 @@ async function seedClassAndBlock(
   )
     .bind(datasetId, occupancyFingerprint, classFingerprint)
     .run();
+  return { occupancyFingerprint, classFingerprint };
 }
 
 afterEach(async () => {
@@ -484,10 +499,8 @@ describe("GET /api/venues/:id", () => {
       title: "Candidate collision",
       timetableCode: "CANDIDATE",
     });
-    await seedClassAndBlock(activeId, {
+    const mondayBlock = await seedClassAndBlock(activeId, {
       venueId: "poi_1",
-      occupancyFingerprint: "block-mon",
-      classFingerprint: "class-z",
       day: "MON",
       startMinute: 610,
       endMinute: 675,
@@ -497,8 +510,6 @@ describe("GET /api/venues/:id", () => {
     });
     await seedClassAndBlock(activeId, {
       venueId: "poi_1",
-      occupancyFingerprint: "block-mon",
-      classFingerprint: "class-a",
       day: "MON",
       startMinute: 610,
       endMinute: 675,
@@ -509,20 +520,6 @@ describe("GET /api/venues/:id", () => {
     });
     await seedClassAndBlock(activeId, {
       venueId: "poi_1",
-      occupancyFingerprint: "block-mon",
-      classFingerprint: "class-a-duplicate",
-      day: "MON",
-      startMinute: 610,
-      endMinute: 675,
-      weekMask: 16,
-      courseCode: "AA1001",
-      classIndex: "1",
-      originalRemark: "Weeks 1-13",
-    });
-    await seedClassAndBlock(activeId, {
-      venueId: "poi_1",
-      occupancyFingerprint: "inactive-week",
-      classFingerprint: "inactive-class",
       day: "TUE",
       startMinute: 720,
       endMinute: 780,
@@ -567,7 +564,7 @@ describe("GET /api/venues/:id", () => {
     ]);
     expect(body.schedule[0]?.blocks).toEqual([
       {
-        occupancyFingerprint: "block-mon",
+        occupancyFingerprint: mondayBlock.occupancyFingerprint,
         startMinute: 610,
         endMinute: 675,
         courseRefs: [
@@ -663,10 +660,8 @@ describe("GET /api/venues/:id", () => {
       title: "Mapped",
       timetableCode: "MAPPED",
     });
-    await seedClassAndBlock(datasetId, {
+    const seeded = await seedClassAndBlock(datasetId, {
       venueId: "poi_1",
-      occupancyFingerprint: "block",
-      classFingerprint: "class",
       day: "MON",
       startMinute: 600,
       endMinute: 660,
@@ -675,9 +670,9 @@ describe("GET /api/venues/:id", () => {
     });
     await env.DB.prepare(
       `UPDATE class_meetings SET course_code = X'00'
-       WHERE dataset_id = ? AND fingerprint = 'class'`,
+       WHERE dataset_id = ? AND fingerprint = ?`,
     )
-      .bind(datasetId)
+      .bind(datasetId, seeded.classFingerprint)
       .run();
 
     const response = await SELF.fetch(
@@ -701,10 +696,8 @@ describe("GET /api/venues/:id", () => {
       title: "Mapped",
       timetableCode: "MAPPED",
     });
-    await seedClassAndBlock(datasetId, {
+    const seeded = await seedClassAndBlock(datasetId, {
       venueId: "poi_1",
-      occupancyFingerprint: "block",
-      classFingerprint: "class",
       day: "MON",
       startMinute: 600,
       endMinute: 660,
@@ -714,9 +707,9 @@ describe("GET /api/venues/:id", () => {
     await env.DB.prepare("PRAGMA ignore_check_constraints = ON").run();
     await env.DB.prepare(
       `UPDATE occupancy_blocks SET day = 'SUN'
-       WHERE dataset_id = ? AND fingerprint = 'block'`,
+       WHERE dataset_id = ? AND fingerprint = ?`,
     )
-      .bind(datasetId)
+      .bind(datasetId, seeded.occupancyFingerprint)
       .run();
 
     const response = await SELF.fetch(
@@ -746,10 +739,8 @@ describe("GET /api/venues/:id", () => {
         title: "Mapped",
         timetableCode: "MAPPED",
       });
-      await seedClassAndBlock(datasetId, {
+      const seeded = await seedClassAndBlock(datasetId, {
         venueId: "poi_1",
-        occupancyFingerprint: "block",
-        classFingerprint: "class",
         day: "MON",
         startMinute: 600,
         endMinute: 660,
@@ -759,9 +750,9 @@ describe("GET /api/venues/:id", () => {
       await env.DB.prepare("PRAGMA ignore_check_constraints = ON").run();
       await env.DB.prepare(
         `UPDATE occupancy_blocks SET week_mask = ?
-         WHERE dataset_id = ? AND fingerprint = 'block'`,
+         WHERE dataset_id = ? AND fingerprint = ?`,
       )
-        .bind(invalidWeekMask, datasetId)
+        .bind(invalidWeekMask, datasetId, seeded.occupancyFingerprint)
         .run();
 
       const response = await SELF.fetch(
@@ -793,8 +784,6 @@ describe("GET /api/venues/:id", () => {
     });
     await seedClassAndBlock(datasetId, {
       venueId: "poi_1",
-      occupancyFingerprint: "block",
-      classFingerprint: "class",
       day: "MON",
       startMinute: 600,
       endMinute: 660,
@@ -833,8 +822,6 @@ describe("GET /api/venues/:id", () => {
     });
     await seedClassAndBlock(activeId, {
       venueId: "poi_1",
-      occupancyFingerprint: "block",
-      classFingerprint: "class",
       day: "MON",
       startMinute: 600,
       endMinute: 660,
@@ -866,8 +853,6 @@ describe("GET /api/venues/:id", () => {
     });
     await seedClassAndBlock(datasetId, {
       venueId: "poi_1",
-      occupancyFingerprint: "block",
-      classFingerprint: "class",
       day: "MON",
       startMinute: 600,
       endMinute: 660,
@@ -930,10 +915,8 @@ describe("GET /api/venues/:id", () => {
       title: "Mapped",
       timetableCode: "MAPPED",
     });
-    await seedClassAndBlock(datasetId, {
+    const seeded = await seedClassAndBlock(datasetId, {
       venueId: "poi_1",
-      occupancyFingerprint: "block",
-      classFingerprint: "class",
       day: "MON",
       startMinute: 600,
       endMinute: 660,
@@ -942,9 +925,9 @@ describe("GET /api/venues/:id", () => {
     });
     await env.DB.prepare(
       `UPDATE class_meetings SET start_minute = 700, end_minute = 600
-       WHERE dataset_id = ? AND fingerprint = 'class'`,
+       WHERE dataset_id = ? AND fingerprint = ?`,
     )
-      .bind(datasetId)
+      .bind(datasetId, seeded.classFingerprint)
       .run();
 
     const response = await SELF.fetch(
@@ -997,10 +980,8 @@ describe("GET /api/venues/:id", () => {
       title: "Mapped",
       timetableCode: "MAPPED",
     });
-    await seedClassAndBlock(datasetId, {
+    const seeded = await seedClassAndBlock(datasetId, {
       venueId: "poi_1",
-      occupancyFingerprint: "block",
-      classFingerprint: "class",
       day: "MON",
       startMinute: 600,
       endMinute: 660,
@@ -1009,9 +990,132 @@ describe("GET /api/venues/:id", () => {
     });
     await env.DB.prepare(
       `UPDATE class_meetings SET week_mask = 8
-       WHERE dataset_id = ? AND fingerprint = 'class'`,
+       WHERE dataset_id = ? AND fingerprint = ?`,
     )
-      .bind(datasetId)
+      .bind(datasetId, seeded.classFingerprint)
+      .run();
+
+    const response = await SELF.fetch(
+      "http://local.test/api/venues/poi_1?week=5",
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "An unexpected error occurred",
+      },
+    });
+  });
+
+  it("fails closed when class metadata no longer matches its fingerprint", async () => {
+    const datasetId = "detail-stale-class-fingerprint";
+    await seedDataset(datasetId);
+    await seedVenue(datasetId, {
+      venueId: "poi_1",
+      title: "Mapped",
+      timetableCode: "MAPPED",
+    });
+    const seeded = await seedClassAndBlock(datasetId, {
+      venueId: "poi_1",
+      day: "MON",
+      startMinute: 600,
+      endMinute: 660,
+      weekMask: 16,
+      courseCode: "VALID",
+      timetableCode: "MAPPED",
+    });
+    await env.DB.prepare(
+      `UPDATE class_meetings SET course_code = 'TAMPERED'
+       WHERE dataset_id = ? AND fingerprint = ?`,
+    )
+      .bind(datasetId, seeded.classFingerprint)
+      .run();
+
+    const response = await SELF.fetch(
+      "http://local.test/api/venues/poi_1?week=5",
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "An unexpected error occurred",
+      },
+    });
+  });
+
+  it("fails closed when synchronized masks no longer match stored fingerprints", async () => {
+    const datasetId = "detail-stale-mask-fingerprints";
+    await seedDataset(datasetId);
+    await seedVenue(datasetId, {
+      venueId: "poi_1",
+      title: "Mapped",
+      timetableCode: "MAPPED",
+    });
+    const seeded = await seedClassAndBlock(datasetId, {
+      venueId: "poi_1",
+      day: "MON",
+      startMinute: 600,
+      endMinute: 660,
+      weekMask: 16,
+      courseCode: "VALID",
+      timetableCode: "MAPPED",
+    });
+    await env.DB.prepare(
+      `UPDATE occupancy_blocks SET week_mask = 8
+       WHERE dataset_id = ? AND fingerprint = ?`,
+    )
+      .bind(datasetId, seeded.occupancyFingerprint)
+      .run();
+    await env.DB.prepare(
+      `UPDATE class_meetings SET week_mask = 8
+       WHERE dataset_id = ? AND fingerprint = ?`,
+    )
+      .bind(datasetId, seeded.classFingerprint)
+      .run();
+
+    const response = await SELF.fetch(
+      "http://local.test/api/venues/poi_1?week=5",
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "An unexpected error occurred",
+      },
+    });
+  });
+
+  it("fails closed when synchronized days no longer match stored fingerprints", async () => {
+    const datasetId = "detail-stale-day-fingerprints";
+    await seedDataset(datasetId);
+    await seedVenue(datasetId, {
+      venueId: "poi_1",
+      title: "Mapped",
+      timetableCode: "MAPPED",
+    });
+    const seeded = await seedClassAndBlock(datasetId, {
+      venueId: "poi_1",
+      day: "MON",
+      startMinute: 600,
+      endMinute: 660,
+      weekMask: 16,
+      courseCode: "VALID",
+      timetableCode: "MAPPED",
+    });
+    await env.DB.prepare(
+      `UPDATE occupancy_blocks SET day = 'TUE'
+       WHERE dataset_id = ? AND fingerprint = ?`,
+    )
+      .bind(datasetId, seeded.occupancyFingerprint)
+      .run();
+    await env.DB.prepare(
+      `UPDATE class_meetings SET day = 'TUE'
+       WHERE dataset_id = ? AND fingerprint = ?`,
+    )
+      .bind(datasetId, seeded.classFingerprint)
       .run();
 
     const response = await SELF.fetch(
@@ -1045,8 +1149,6 @@ describe("venue endpoint query counts", () => {
       });
       await seedClassAndBlock(datasetId, {
         venueId: "poi_1",
-        occupancyFingerprint: "block",
-        classFingerprint: "class",
         day: "MON",
         startMinute: 600,
         endMinute: 660,

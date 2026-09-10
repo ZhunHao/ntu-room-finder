@@ -282,6 +282,7 @@ export async function getMappedVenue(
 const scheduleRowSchema = z.union([
   z.object({
     occupancy_fingerprint: z.string(),
+    block_venue_id: z.string(),
     day: z.enum(["MON", "TUE", "WED", "THU", "FRI", "SAT"]),
     block_start_minute: z.number().int().min(0).max(1439),
     block_end_minute: z.number().int().min(1).max(1440),
@@ -302,6 +303,7 @@ const scheduleRowSchema = z.union([
   }),
   z.object({
     occupancy_fingerprint: z.string(),
+    block_venue_id: z.string(),
     day: z.enum(["MON", "TUE", "WED", "THU", "FRI", "SAT"]),
     block_start_minute: z.number().int().min(0).max(1439),
     block_end_minute: z.number().int().min(1).max(1440),
@@ -338,6 +340,7 @@ export async function listVenueSchedule(
     .prepare(
       `SELECT
         occupancy_blocks.fingerprint AS occupancy_fingerprint,
+        occupancy_blocks.venue_id AS block_venue_id,
         occupancy_blocks.day,
         occupancy_blocks.start_minute AS block_start_minute,
         occupancy_blocks.end_minute AS block_end_minute,
@@ -392,8 +395,29 @@ export async function listVenueSchedule(
     if (row.class_fingerprint === null) {
       throw new Error("Occupancy block has no valid source");
     }
+    const expectedOccupancyFingerprint = [
+      row.block_venue_id,
+      row.day,
+      row.block_start_minute,
+      row.block_end_minute,
+      row.block_week_mask,
+    ].join("|");
+    const expectedClassFingerprint = [
+      row.course_code,
+      row.class_index,
+      row.class_type,
+      row.class_group,
+      row.class_day,
+      row.class_start_minute,
+      row.class_end_minute,
+      row.timetable_code,
+      row.class_week_mask,
+    ].join("|");
     if (
+      row.block_venue_id !== venueId ||
+      row.occupancy_fingerprint !== expectedOccupancyFingerprint ||
       row.source_class_fingerprint !== row.class_fingerprint ||
+      row.class_fingerprint !== expectedClassFingerprint ||
       row.source_venue_id !== venueId ||
       row.class_start_minute >= row.class_end_minute ||
       row.class_day !== row.day ||
