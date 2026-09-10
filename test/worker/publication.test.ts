@@ -3,11 +3,19 @@
 
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
-import { mkdtemp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import {
+  access,
+  mkdtemp,
+  mkdir,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 // @ts-expect-error The publication CLI intentionally remains plain Node.js ESM.
 import { CONTENT_FILES, renderBundle } from "../../scripts/render-d1-sql.mjs";
 // @ts-expect-error The publication CLI intentionally remains plain Node.js ESM.
@@ -16,6 +24,15 @@ import * as publication from "../../scripts/publish-dataset.mjs";
 const execFileAsync = promisify(execFile);
 const projectRoot = resolve(import.meta.dirname, "../..");
 const { parsePublishArgs, publishDataset } = publication;
+const temporaryRoots = new Set<string>();
+
+afterEach(async () => {
+  const roots = [...temporaryRoots];
+  temporaryRoots.clear();
+  await Promise.all(
+    roots.map((root) => rm(root, { recursive: true, force: true })),
+  );
+});
 
 type JsonRecord = Record<string, unknown>;
 
@@ -169,8 +186,25 @@ async function writeBundle(
 }
 
 async function tempRoot(): Promise<string> {
-  return mkdtemp(join(tmpdir(), "ntu-room-publication-"));
+  const root = await mkdtemp(join(tmpdir(), "ntu-room-publication-"));
+  temporaryRoots.add(root);
+  return root;
 }
+
+let cleanupProbeRoot = "";
+
+describe.sequential("temporary publication resources", () => {
+  it("creates a temporary root for a test", async () => {
+    cleanupProbeRoot = await tempRoot();
+    await expect(access(cleanupProbeRoot)).resolves.toBeUndefined();
+  });
+
+  it("removes temporary roots after every test", async () => {
+    await expect(access(cleanupProbeRoot)).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+  });
+});
 
 async function runWrangler(args: string[]): Promise<string> {
   const result = await execFileAsync("npx", ["wrangler", ...args], {
@@ -310,6 +344,43 @@ describe("D1 SQL renderer", () => {
     expect(rowCounts).toEqual([500, 1]);
   });
 
+  it("keeps escaped multibyte SQL statements below D1's byte limit", async () => {
+    const root = await tempRoot();
+    const { bundle } = await writeBundle(root, {
+      classCount: 500,
+      mutateRecords: (records) => {
+        for (const meeting of records.class_meetings) {
+          meeting.original_remark = `Registrar's ${"界".repeat(120)}`;
+        }
+      },
+    });
+    const output = join(root, "sql");
+    await renderBundle(bundle, output);
+
+    const classFiles = (await readdir(output)).filter((name) =>
+      name.includes("class-meetings"),
+    );
+    expect(classFiles.length).toBeGreaterThan(1);
+    for (const filename of classFiles) {
+      const sql = await readFile(join(output, filename), "utf8");
+      expect(Buffer.byteLength(sql, "utf8")).toBeLessThan(100_000);
+      expect(sql).toContain("Registrar''s");
+    }
+  });
+
+  it("rejects a single escaped row that exceeds D1's byte limit", async () => {
+    const root = await tempRoot();
+    const { bundle } = await writeBundle(root, {
+      mutateRecords: (records) => {
+        records.class_meetings[0].original_remark = "界".repeat(40_000);
+      },
+    });
+
+    await expect(renderBundle(bundle, join(root, "sql"))).rejects.toThrow(
+      /class_meetings.*row 1.*\d+ bytes.*100000 bytes/i,
+    );
+  });
+
   it("rejects tampered content and invalid or unpublishable manifests", async () => {
     const root = await tempRoot();
     const valid = await writeBundle(join(root, "tampered"));
@@ -439,6 +510,143 @@ describe("publisher arguments", () => {
 });
 
 describe("publication orchestration", () => {
+  it("runs remote validation SQL as a JSON command", async () => {
+    const root = await tempRoot();
+    const datasetId = "AY_2026_27_S1_bbbbbbbbbbbbbbbb";
+    const hash = "b".repeat(64);
+    const counts = {
+      calendar_days: 0,
+      venues: 0,
+      venue_aliases: 0,
+      class_meetings: 0,
+      occupancy_blocks: 0,
+      occupancy_sources: 0,
+    };
+    const validationSql = "-- validation command marker\nSELECT 1;\n";
+    const validationCommandSql = "SELECT 1;\n";
+    const validationRow = {
+      dataset_row_count: 1,
+      candidate_match_count: 1,
+      ...Object.fromEntries(
+        Object.entries(counts).flatMap(([key, count]) => [
+          [`expected_${key}`, count],
+          [`${key}_count`, count],
+        ]),
+      ),
+      foreign_key_violations: 0,
+      calendar_integrity_violations: 0,
+      venue_integrity_violations: 0,
+      alias_integrity_violations: 0,
+      class_integrity_violations: 0,
+      occupancy_integrity_violations: 0,
+      source_integrity_violations: 0,
+      sourceless_blocks: 0,
+    };
+    const calls: string[][] = [];
+    await writeFile(
+      join(root, "wrangler.jsonc"),
+      JSON.stringify({
+        d1_databases: [
+          {
+            binding: "DB",
+            database_name: "test-db",
+            database_id: "real-remote-id",
+          },
+        ],
+      }),
+    );
+    await writeFile(join(root, "900-validate.sql"), validationSql);
+
+    await publishDataset(
+      {
+        bundle: "unused",
+        database: "test-db",
+        local: false,
+        remote: true,
+        mode: "--remote",
+      },
+      {
+        projectDirectory: root,
+        keepRenderedOutput: true,
+        renderBundle: async () => ({
+          contentSha256: hash,
+          counts,
+          datasetId,
+          files: ["000-dataset.sql", "900-validate.sql", "999-activate.sql"],
+          outputDirectory: root,
+        }),
+        execFile: async (_command: string, args: string[]) => {
+          calls.push(args);
+          const fileIndex = args.indexOf("--file");
+          if (fileIndex !== -1) {
+            const filename = basename(args[fileIndex + 1]);
+            if (filename === "900-validate.sql") {
+              return {
+                stdout: JSON.stringify([
+                  {
+                    success: true,
+                    results: [
+                      {
+                        "Total queries executed": 1,
+                        "Rows read": 1,
+                        "Rows written": 0,
+                      },
+                    ],
+                  },
+                ]),
+                stderr: "",
+              };
+            }
+            return { stdout: "", stderr: "" };
+          }
+          const sql = args[args.indexOf("--command") + 1];
+          if (sql.startsWith("SELECT dataset_id")) {
+            return {
+              stdout: JSON.stringify([{ success: true, results: [] }]),
+              stderr: "",
+            };
+          }
+          if (sql === validationCommandSql) {
+            return {
+              stdout: JSON.stringify([
+                { success: true, results: [validationRow] },
+              ]),
+              stderr: "",
+            };
+          }
+          return {
+            stdout: JSON.stringify([
+              {
+                success: true,
+                results: [
+                  {
+                    active_dataset_id: datasetId,
+                    state: "active",
+                    content_sha256: hash,
+                  },
+                ],
+              },
+            ]),
+            stderr: "",
+          };
+        },
+      },
+    );
+
+    const validationCall = calls.find((args) =>
+      args.includes(validationCommandSql),
+    );
+    expect(validationCall).toEqual(
+      expect.arrayContaining([
+        "--remote",
+        "--json",
+        "--command",
+        validationCommandSql,
+      ]),
+    );
+    expect(validationCall).not.toContain("--file");
+  });
+
   it("imports the highest numbered 899 data file", async () => {
     const root = await tempRoot();
     const datasetId = "AY_2026_27_S1_aaaaaaaaaaaaaaaa";
@@ -470,6 +678,10 @@ describe("publication orchestration", () => {
       sourceless_blocks: 0,
     };
     const executedFiles: string[] = [];
+    await writeFile(
+      join(root, "900-validate.sql"),
+      "SELECT 'candidate_match_count';\n",
+    );
 
     await publishDataset(
       {
@@ -516,6 +728,14 @@ describe("publication orchestration", () => {
               stderr: "",
             };
           }
+          if (sql.includes("candidate_match_count")) {
+            return {
+              stdout: JSON.stringify([
+                { success: true, results: [validationRow] },
+              ]),
+              stderr: "",
+            };
+          }
           return {
             stdout: JSON.stringify([
               {
@@ -538,7 +758,6 @@ describe("publication orchestration", () => {
     expect(executedFiles).toEqual([
       "000-dataset.sql",
       "899-final-data.sql",
-      "900-validate.sql",
       "999-activate.sql",
     ]);
   });
@@ -723,6 +942,170 @@ describe.sequential("local D1 publication", () => {
         "SELECT value FROM app_state WHERE key = 'active_dataset_id'",
       ),
     ).toEqual([{ value: candidate.datasetId }]);
+  });
+
+  it("does not activate an incomplete replacement after stale validation", async () => {
+    const root = await tempRoot();
+    const persistTo = join(root, "state");
+    const old = await writeBundle(join(root, "old"), {
+      acadsem: "race;old",
+    });
+    const next = await writeBundle(join(root, "next"), {
+      acadsem: "race;next",
+      mutateRecords: (records) => {
+        records.venues[0].title = "Replacement Room";
+      },
+    });
+    await prepareDatabase(persistTo);
+    await publish(old.bundle, persistTo);
+    const rendered = await renderBundle(
+      next.bundle,
+      join(root, "next-rendered"),
+    );
+    let replaced = false;
+
+    const publishing = publishDataset(
+      {
+        bundle: next.bundle,
+        database: "ntu-room-finder",
+        local: true,
+        remote: false,
+        mode: "--local",
+        persistTo,
+      },
+      {
+        projectDirectory: projectRoot,
+        keepRenderedOutput: true,
+        renderBundle: async () => rendered,
+        execFile: async (command: string, args: string[]) => {
+          const result = await execFileAsync(command, args, {
+            cwd: projectRoot,
+            maxBuffer: 20 * 1024 * 1024,
+          });
+          const fileIndex = args.indexOf("--file");
+          const commandIndex = args.indexOf("--command");
+          const isValidation =
+            (fileIndex !== -1 &&
+              basename(args[fileIndex + 1]) === "900-validate.sql") ||
+            (commandIndex !== -1 &&
+              args[commandIndex + 1].includes("candidate_match_count"));
+          if (isValidation && !replaced) {
+            replaced = true;
+            await runWrangler([
+              "d1",
+              "execute",
+              "ntu-room-finder",
+              "--local",
+              "--persist-to",
+              persistTo,
+              "--command",
+              `DELETE FROM dataset_versions WHERE dataset_id = '${next.datasetId}'`,
+            ]);
+            await runWrangler([
+              "d1",
+              "execute",
+              "ntu-room-finder",
+              "--local",
+              "--persist-to",
+              persistTo,
+              "--file",
+              join(rendered.outputDirectory, "000-dataset.sql"),
+            ]);
+          }
+          return result;
+        },
+      },
+    );
+
+    await expect(publishing).rejects.toThrow(/activation verification/i);
+    expect(replaced).toBe(true);
+    expect(
+      await queryDatabase(
+        persistTo,
+        `SELECT
+          (SELECT value FROM app_state WHERE key = 'active_dataset_id') AS active_id,
+          (SELECT state FROM dataset_versions WHERE dataset_id = '${next.datasetId}') AS replacement_state,
+          (SELECT COUNT(*) FROM venues WHERE dataset_id = '${next.datasetId}') AS replacement_venues`,
+      ),
+    ).toEqual([
+      {
+        active_id: old.datasetId,
+        replacement_state: "candidate",
+        replacement_venues: 0,
+      },
+    ]);
+  });
+
+  it("accepts a matching dataset activated by another publisher", async () => {
+    const root = await tempRoot();
+    const persistTo = join(root, "state");
+    const candidate = await writeBundle(root, {
+      acadsem: "race;matching",
+    });
+    await prepareDatabase(persistTo);
+    const rendered = await renderBundle(
+      candidate.bundle,
+      join(root, "candidate-rendered"),
+    );
+    let activatedByPeer = false;
+
+    const published = await publishDataset(
+      {
+        bundle: candidate.bundle,
+        database: "ntu-room-finder",
+        local: true,
+        remote: false,
+        mode: "--local",
+        persistTo,
+      },
+      {
+        projectDirectory: projectRoot,
+        keepRenderedOutput: true,
+        renderBundle: async () => rendered,
+        execFile: async (command: string, args: string[]) => {
+          const result = await execFileAsync(command, args, {
+            cwd: projectRoot,
+            maxBuffer: 20 * 1024 * 1024,
+          });
+          const commandIndex = args.indexOf("--command");
+          const isValidation =
+            commandIndex !== -1 &&
+            args[commandIndex + 1].includes("candidate_match_count");
+          if (isValidation && !activatedByPeer) {
+            activatedByPeer = true;
+            await runWrangler([
+              "d1",
+              "execute",
+              "ntu-room-finder",
+              "--local",
+              "--persist-to",
+              persistTo,
+              "--file",
+              join(rendered.outputDirectory, "999-activate.sql"),
+            ]);
+          }
+          return result;
+        },
+      },
+    );
+
+    expect(activatedByPeer).toBe(true);
+    expect(published.datasetId).toBe(candidate.datasetId);
+    expect(
+      await queryDatabase(
+        persistTo,
+        `SELECT a.value AS active_id, d.state, d.content_sha256
+         FROM app_state AS a
+         JOIN dataset_versions AS d ON d.dataset_id = a.value
+         WHERE a.key = 'active_dataset_id'`,
+      ),
+    ).toEqual([
+      {
+        active_id: candidate.datasetId,
+        state: "active",
+        content_sha256: candidate.hash,
+      },
+    ]);
   });
 
   it("rejects retained versions and dataset-ID hash mismatches", async () => {

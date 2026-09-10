@@ -25,6 +25,7 @@ const VENUE_TYPES = new Set([
   "tutorial_room",
 ]);
 const MAX_INSERT_ROWS = 500;
+const MAX_SQL_BYTES = 100_000;
 
 const TABLES = [
   {
@@ -425,11 +426,45 @@ function normalizeAcadsem(acadsem) {
   );
 }
 
-function renderInsert(table, columns, rows, datasetId, values) {
-  const tuples = rows.map(
-    (row) => `  (${[datasetId, ...values(row)].map(sqlValue).join(", ")})`,
-  );
+function renderInsert(table, columns, tuples) {
   return `INSERT INTO ${table} (${columns.join(", ")}) VALUES\n${tuples.join(",\n")};\n`;
+}
+
+function renderInsertChunks(table, rows, datasetId) {
+  const prefix = `INSERT INTO ${table.table} (${table.columns.join(", ")}) VALUES\n`;
+  const suffix = ";\n";
+  const baseBytes = Buffer.byteLength(prefix + suffix, "utf8");
+  const chunks = [];
+  let tuples = [];
+  let statementBytes = baseBytes;
+
+  rows.forEach((row, index) => {
+    const tuple = `  (${[datasetId, ...table.values(row)]
+      .map(sqlValue)
+      .join(", ")})`;
+    const tupleBytes = Buffer.byteLength(tuple, "utf8");
+    const singleRowBytes = baseBytes + tupleBytes;
+    if (singleRowBytes >= MAX_SQL_BYTES) {
+      fail(
+        `${table.table} row ${index + 1} renders to ${singleRowBytes} bytes; D1 statements must be less than ${MAX_SQL_BYTES} bytes`,
+      );
+    }
+    const delimiterBytes = tuples.length === 0 ? 0 : 2;
+    if (
+      tuples.length >= MAX_INSERT_ROWS ||
+      statementBytes + delimiterBytes + tupleBytes >= MAX_SQL_BYTES
+    ) {
+      chunks.push(renderInsert(table.table, table.columns, tuples));
+      tuples = [];
+      statementBytes = baseBytes;
+    }
+    statementBytes += (tuples.length === 0 ? 0 : 2) + tupleBytes;
+    tuples.push(tuple);
+  });
+  if (tuples.length > 0) {
+    chunks.push(renderInsert(table.table, table.columns, tuples));
+  }
+  return chunks;
 }
 
 function buildValidationSql(datasetId, hash, counts) {
@@ -438,11 +473,115 @@ function buildValidationSql(datasetId, hash, counts) {
   return `-- Read-only publication gate. A single result row is parsed by publish-dataset.mjs.\nSELECT\n  (SELECT COUNT(*) FROM dataset_versions WHERE dataset_id = ${id}) AS dataset_row_count,\n  (SELECT COUNT(*) FROM dataset_versions\n    WHERE dataset_id = ${id} AND state = 'candidate'\n      AND content_sha256 = ${sha}) AS candidate_match_count,\n  ${counts.calendar_days} AS expected_calendar_days,\n  (SELECT COUNT(*) FROM calendar_days WHERE dataset_id = ${id}) AS calendar_days_count,\n  ${counts.venues} AS expected_venues,\n  (SELECT COUNT(*) FROM venues WHERE dataset_id = ${id}) AS venues_count,\n  ${counts.venue_aliases} AS expected_venue_aliases,\n  (SELECT COUNT(*) FROM venue_aliases WHERE dataset_id = ${id}) AS venue_aliases_count,\n  ${counts.class_meetings} AS expected_class_meetings,\n  (SELECT COUNT(*) FROM class_meetings WHERE dataset_id = ${id}) AS class_meetings_count,\n  ${counts.occupancy_blocks} AS expected_occupancy_blocks,\n  (SELECT COUNT(*) FROM occupancy_blocks WHERE dataset_id = ${id}) AS occupancy_blocks_count,\n  ${counts.occupancy_sources} AS expected_occupancy_sources,\n  (SELECT COUNT(*) FROM occupancy_sources WHERE dataset_id = ${id}) AS occupancy_sources_count,\n  (SELECT COUNT(*) FROM pragma_foreign_key_check) AS foreign_key_violations,\n  (SELECT COUNT(*) FROM calendar_days\n    WHERE dataset_id = ${id} AND (\n      weekday NOT IN ('MON','TUE','WED','THU','FRI','SAT','SUN')\n      OR weekday <> CASE strftime('%w', date)\n        WHEN '0' THEN 'SUN' WHEN '1' THEN 'MON' WHEN '2' THEN 'TUE'\n        WHEN '3' THEN 'WED' WHEN '4' THEN 'THU' WHEN '5' THEN 'FRI'\n        WHEN '6' THEN 'SAT' ELSE '' END\n      OR coverage_status NOT IN ('supported','unsupported')\n      OR (coverage_status = 'supported' AND\n        (typeof(teaching_week) <> 'integer' OR teaching_week NOT BETWEEN 1 AND 13 OR period_type <> 'teaching'))\n      OR (coverage_status = 'unsupported' AND teaching_week IS NOT NULL)\n      OR period_type = ''\n    )) AS calendar_integrity_violations,\n  (SELECT COUNT(*) FROM venues\n    WHERE dataset_id = ${id} AND (\n      venue_id = '' OR title = '' OR venue_type NOT IN\n        ('lecture_theatre','seminar_room','tutorial_room')\n      OR source_type_names = '' OR review_status = ''\n      OR typeof(lat) NOT IN ('real','integer') OR lat NOT BETWEEN -90 AND 90\n      OR typeof(lng) NOT IN ('real','integer') OR lng NOT BETWEEN -180 AND 180\n    )) AS venue_integrity_violations,\n  (SELECT COUNT(*) FROM venue_aliases AS a\n    LEFT JOIN venues AS v ON v.dataset_id = a.dataset_id AND v.venue_id = a.venue_id\n    WHERE a.dataset_id = ${id} AND (a.timetable_code = '' OR a.match_method = '' OR v.venue_id IS NULL)\n  ) AS alias_integrity_violations,\n  (SELECT COUNT(*) FROM class_meetings AS c\n    WHERE c.dataset_id = ${id} AND (\n      c.course_code = '' OR c.class_index = '' OR c.class_type = '' OR c.class_group = ''\n      OR c.day NOT IN ('MON','TUE','WED','THU','FRI','SAT')\n      OR typeof(c.start_minute) <> 'integer' OR c.start_minute NOT BETWEEN 0 AND 1439\n      OR typeof(c.end_minute) <> 'integer' OR c.end_minute NOT BETWEEN 1 AND 1440\n      OR c.start_minute >= c.end_minute OR typeof(c.week_mask) <> 'integer'\n      OR c.week_mask NOT BETWEEN 1 AND 8191 OR c.timetable_code = ''\n      OR c.fingerprint <> c.course_code || '|' || c.class_index || '|' ||\n        c.class_type || '|' || c.class_group || '|' || c.day || '|' ||\n        CAST(c.start_minute AS TEXT) || '|' || CAST(c.end_minute AS TEXT) || '|' ||\n        c.timetable_code || '|' || CAST(c.week_mask AS TEXT)\n    )) AS class_integrity_violations,\n  (SELECT COUNT(*) FROM occupancy_blocks AS b\n    LEFT JOIN venues AS v ON v.dataset_id = b.dataset_id AND v.venue_id = b.venue_id\n    WHERE b.dataset_id = ${id} AND (\n      v.venue_id IS NULL OR b.day NOT IN ('MON','TUE','WED','THU','FRI','SAT')\n      OR typeof(b.start_minute) <> 'integer' OR b.start_minute NOT BETWEEN 0 AND 1439\n      OR typeof(b.end_minute) <> 'integer' OR b.end_minute NOT BETWEEN 1 AND 1440\n      OR b.start_minute >= b.end_minute OR typeof(b.week_mask) <> 'integer'\n      OR b.week_mask NOT BETWEEN 1 AND 8191\n      OR b.fingerprint <> b.venue_id || '|' || b.day || '|' ||\n        CAST(b.start_minute AS TEXT) || '|' || CAST(b.end_minute AS TEXT) || '|' ||\n        CAST(b.week_mask AS TEXT)\n    )) AS occupancy_integrity_violations,\n  (SELECT COUNT(*) FROM occupancy_sources AS s\n    LEFT JOIN occupancy_blocks AS b\n      ON b.dataset_id = s.dataset_id AND b.fingerprint = s.occupancy_fingerprint\n    LEFT JOIN class_meetings AS c\n      ON c.dataset_id = s.dataset_id AND c.fingerprint = s.class_fingerprint\n    LEFT JOIN venue_aliases AS a\n      ON a.dataset_id = c.dataset_id AND a.timetable_code = c.timetable_code\n    WHERE s.dataset_id = ${id} AND (\n      b.fingerprint IS NULL OR c.fingerprint IS NULL OR a.venue_id IS NULL\n      OR a.venue_id <> b.venue_id OR c.day <> b.day\n      OR c.start_minute <> b.start_minute OR c.end_minute <> b.end_minute\n      OR c.week_mask <> b.week_mask\n      OR c.fingerprint <> c.course_code || '|' || c.class_index || '|' ||\n        c.class_type || '|' || c.class_group || '|' || c.day || '|' ||\n        CAST(c.start_minute AS TEXT) || '|' || CAST(c.end_minute AS TEXT) || '|' ||\n        c.timetable_code || '|' || CAST(c.week_mask AS TEXT)\n      OR b.fingerprint <> b.venue_id || '|' || b.day || '|' ||\n        CAST(b.start_minute AS TEXT) || '|' || CAST(b.end_minute AS TEXT) || '|' ||\n        CAST(b.week_mask AS TEXT)\n    )) AS source_integrity_violations,\n  (SELECT COUNT(*) FROM occupancy_blocks AS b\n    WHERE b.dataset_id = ${id} AND NOT EXISTS (\n      SELECT 1 FROM occupancy_sources AS s\n      WHERE s.dataset_id = b.dataset_id AND s.occupancy_fingerprint = b.fingerprint\n    )) AS sourceless_blocks;\n`;
 }
 
-function buildActivationSql(datasetId, hash) {
+function buildActivationGuard(id, sha, counts) {
+  const countChecks = TABLES.map(
+    (table) =>
+      `(SELECT COUNT(*) FROM ${table.table} WHERE dataset_id = ${id}) = ${counts[table.key]}`,
+  );
+  return `(SELECT COUNT(*) FROM dataset_versions
+    WHERE dataset_id = ${id} AND state = 'candidate'
+      AND content_sha256 = ${sha}) = 1
+  AND ${countChecks.join("\n  AND ")}
+  AND NOT EXISTS (SELECT 1 FROM pragma_foreign_key_check)
+  AND NOT EXISTS (
+    SELECT 1 FROM calendar_days
+    WHERE dataset_id = ${id} AND (
+      weekday NOT IN ('MON','TUE','WED','THU','FRI','SAT','SUN')
+      OR weekday <> CASE strftime('%w', date)
+        WHEN '0' THEN 'SUN' WHEN '1' THEN 'MON' WHEN '2' THEN 'TUE'
+        WHEN '3' THEN 'WED' WHEN '4' THEN 'THU' WHEN '5' THEN 'FRI'
+        WHEN '6' THEN 'SAT' ELSE '' END
+      OR coverage_status NOT IN ('supported','unsupported')
+      OR (coverage_status = 'supported' AND
+        (typeof(teaching_week) <> 'integer' OR teaching_week NOT BETWEEN 1 AND 13 OR period_type <> 'teaching'))
+      OR (coverage_status = 'unsupported' AND teaching_week IS NOT NULL)
+      OR period_type = ''
+    )
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM venues
+    WHERE dataset_id = ${id} AND (
+      venue_id = '' OR title = '' OR venue_type NOT IN
+        ('lecture_theatre','seminar_room','tutorial_room')
+      OR source_type_names = '' OR review_status = ''
+      OR typeof(lat) NOT IN ('real','integer') OR lat NOT BETWEEN -90 AND 90
+      OR typeof(lng) NOT IN ('real','integer') OR lng NOT BETWEEN -180 AND 180
+    )
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM venue_aliases AS a
+    LEFT JOIN venues AS v
+      ON v.dataset_id = a.dataset_id AND v.venue_id = a.venue_id
+    WHERE a.dataset_id = ${id}
+      AND (a.timetable_code = '' OR a.match_method = '' OR v.venue_id IS NULL)
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM class_meetings AS c
+    WHERE c.dataset_id = ${id} AND (
+      c.course_code = '' OR c.class_index = '' OR c.class_type = '' OR c.class_group = ''
+      OR c.day NOT IN ('MON','TUE','WED','THU','FRI','SAT')
+      OR typeof(c.start_minute) <> 'integer' OR c.start_minute NOT BETWEEN 0 AND 1439
+      OR typeof(c.end_minute) <> 'integer' OR c.end_minute NOT BETWEEN 1 AND 1440
+      OR c.start_minute >= c.end_minute OR typeof(c.week_mask) <> 'integer'
+      OR c.week_mask NOT BETWEEN 1 AND 8191 OR c.timetable_code = ''
+      OR c.fingerprint <> c.course_code || '|' || c.class_index || '|' ||
+        c.class_type || '|' || c.class_group || '|' || c.day || '|' ||
+        CAST(c.start_minute AS TEXT) || '|' || CAST(c.end_minute AS TEXT) || '|' ||
+        c.timetable_code || '|' || CAST(c.week_mask AS TEXT)
+    )
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM occupancy_blocks AS b
+    LEFT JOIN venues AS v
+      ON v.dataset_id = b.dataset_id AND v.venue_id = b.venue_id
+    WHERE b.dataset_id = ${id} AND (
+      v.venue_id IS NULL OR b.day NOT IN ('MON','TUE','WED','THU','FRI','SAT')
+      OR typeof(b.start_minute) <> 'integer' OR b.start_minute NOT BETWEEN 0 AND 1439
+      OR typeof(b.end_minute) <> 'integer' OR b.end_minute NOT BETWEEN 1 AND 1440
+      OR b.start_minute >= b.end_minute OR typeof(b.week_mask) <> 'integer'
+      OR b.week_mask NOT BETWEEN 1 AND 8191
+      OR b.fingerprint <> b.venue_id || '|' || b.day || '|' ||
+        CAST(b.start_minute AS TEXT) || '|' || CAST(b.end_minute AS TEXT) || '|' ||
+        CAST(b.week_mask AS TEXT)
+    )
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM occupancy_sources AS s
+    LEFT JOIN occupancy_blocks AS b
+      ON b.dataset_id = s.dataset_id AND b.fingerprint = s.occupancy_fingerprint
+    LEFT JOIN class_meetings AS c
+      ON c.dataset_id = s.dataset_id AND c.fingerprint = s.class_fingerprint
+    LEFT JOIN venue_aliases AS a
+      ON a.dataset_id = c.dataset_id AND a.timetable_code = c.timetable_code
+    WHERE s.dataset_id = ${id} AND (
+      b.fingerprint IS NULL OR c.fingerprint IS NULL OR a.venue_id IS NULL
+      OR a.venue_id <> b.venue_id OR c.day <> b.day
+      OR c.start_minute <> b.start_minute OR c.end_minute <> b.end_minute
+      OR c.week_mask <> b.week_mask
+      OR c.fingerprint <> c.course_code || '|' || c.class_index || '|' ||
+        c.class_type || '|' || c.class_group || '|' || c.day || '|' ||
+        CAST(c.start_minute AS TEXT) || '|' || CAST(c.end_minute AS TEXT) || '|' ||
+        c.timetable_code || '|' || CAST(c.week_mask AS TEXT)
+      OR b.fingerprint <> b.venue_id || '|' || b.day || '|' ||
+        CAST(b.start_minute AS TEXT) || '|' || CAST(b.end_minute AS TEXT) || '|' ||
+        CAST(b.week_mask AS TEXT)
+    )
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM occupancy_blocks AS b
+    WHERE b.dataset_id = ${id} AND NOT EXISTS (
+      SELECT 1 FROM occupancy_sources AS s
+      WHERE s.dataset_id = b.dataset_id
+        AND s.occupancy_fingerprint = b.fingerprint
+    )
+  )`;
+}
+
+function buildActivationSql(datasetId, hash, counts) {
   const id = sqlString(datasetId);
   const sha = sqlString(hash);
-  const guard = `EXISTS (SELECT 1 FROM dataset_versions WHERE dataset_id = ${id} AND state = 'candidate' AND content_sha256 = ${sha})`;
-  return `-- This file is deliberately separate and must run only after 900-validate.sql passes.\nUPDATE dataset_versions\nSET state = 'retained'\nWHERE state = 'active' AND dataset_id <> ${id} AND ${guard};\n\nUPDATE dataset_versions\nSET state = 'active', activated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')\nWHERE dataset_id = ${id} AND state = 'candidate' AND content_sha256 = ${sha};\n\nUPDATE app_state\nSET value = ${id}\nWHERE key = 'active_dataset_id'\n  AND EXISTS (SELECT 1 FROM dataset_versions\n    WHERE dataset_id = ${id} AND state = 'active' AND content_sha256 = ${sha});\n\nSELECT a.value AS active_dataset_id, d.state, d.content_sha256\nFROM app_state AS a\nLEFT JOIN dataset_versions AS d ON d.dataset_id = a.value\nWHERE a.key = 'active_dataset_id';\n`;
+  const guard = buildActivationGuard(id, sha, counts);
+  return `-- This file is deliberately separate and must run only after 900-validate.sql passes.\nUPDATE dataset_versions\nSET state = 'retained'\nWHERE state = 'active' AND dataset_id <> ${id} AND ${guard};\n\nUPDATE dataset_versions\nSET state = 'active', activated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')\nWHERE dataset_id = ${id} AND state = 'candidate' AND content_sha256 = ${sha} AND ${guard};\n\nUPDATE app_state\nSET value = ${id}\nWHERE key = 'active_dataset_id'\n  AND EXISTS (SELECT 1 FROM dataset_versions\n    WHERE dataset_id = ${id} AND state = 'active' AND content_sha256 = ${sha});\n\nSELECT a.value AS active_dataset_id, d.state, d.content_sha256\nFROM app_state AS a\nLEFT JOIN dataset_versions AS d ON d.dataset_id = a.value\nWHERE a.key = 'active_dataset_id';\n`;
 }
 
 async function loadBundle(bundleDirectory) {
@@ -572,20 +711,10 @@ export async function renderBundle(bundleDirectory, outputDirectory) {
   let sequence = 1;
   for (const table of TABLES) {
     const rows = loaded.rowsByKey[table.key];
-    for (
-      let offset = 0, chunk = 1;
-      offset < rows.length;
-      offset += MAX_INSERT_ROWS, chunk += 1
-    ) {
+    const chunks = renderInsertChunks(table, rows, loaded.datasetId);
+    for (const [chunkIndex, sql] of chunks.entries()) {
       if (sequence > 899) fail("bundle requires more than 899 import files");
-      const filename = `${String(sequence).padStart(3, "0")}-${table.slug}-${String(chunk).padStart(3, "0")}.sql`;
-      const sql = renderInsert(
-        table.table,
-        table.columns,
-        rows.slice(offset, offset + MAX_INSERT_ROWS),
-        loaded.datasetId,
-        table.values,
-      );
+      const filename = `${String(sequence).padStart(3, "0")}-${table.slug}-${String(chunkIndex + 1).padStart(3, "0")}.sql`;
       await writeFile(join(output, filename), sql);
       files.push(filename);
       sequence += 1;
@@ -601,7 +730,7 @@ export async function renderBundle(bundleDirectory, outputDirectory) {
   );
   await writeFile(
     join(output, "999-activate.sql"),
-    buildActivationSql(loaded.datasetId, loaded.contentSha256),
+    buildActivationSql(loaded.datasetId, loaded.contentSha256, counts),
   );
   files.push("900-validate.sql", "999-activate.sql");
 

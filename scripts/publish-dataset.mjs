@@ -243,12 +243,14 @@ export async function publishDataset(options, dependencies = {}) {
     );
   }
   async function validate() {
-    const result = await wrangler(
-      [
-        "--json",
-        "--file",
+    const sql = (
+      await readFile(
         resolve(rendered.outputDirectory, "900-validate.sql"),
-      ],
+        "utf8",
+      )
+    ).replace(/^--[^\r\n]*(?:\r?\n|$)/, "");
+    const result = await wrangler(
+      ["--json", "--command", sql],
       "publication validation",
     );
     validateResult(
@@ -349,6 +351,7 @@ export async function publishDataset(options, dependencies = {}) {
       }
       await validate();
     }
+    ownsCandidate = false;
     await wrangler(
       ["--file", resolve(rendered.outputDirectory, "999-activate.sql")],
       "activating candidate",
