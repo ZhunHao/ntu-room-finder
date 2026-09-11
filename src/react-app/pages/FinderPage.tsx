@@ -105,8 +105,8 @@ export function FinderPage({
     approximateLocation.coordinates,
   );
   return (
-    <div className={`workspace${detail ? " workspace-with-detail" : ""}`}>
-      <section className="finder-controls">
+    <div className="finder-page">
+      <header className="finder-dateline">
         <h1>Find a room</h1>
         <p>
           {new Intl.DateTimeFormat("en-SG", {
@@ -121,77 +121,87 @@ export function FinderPage({
             ? `Teaching week ${status.teachingWeek}`
             : "Teaching week unavailable"}
         </p>
-        <PlannerForm
-          query={query}
-          onChange={(q) => setParams(serializeFinderQuery(q))}
-        >
-          <div className="location-controls">
-            <button
-              type="button"
-              onClick={approximateLocation.request}
-              disabled={approximateLocation.state === "requesting"}
-            >
-              {approximateLocation.state === "requesting"
-                ? "Getting location…"
-                : "Use my location"}
-            </button>
-            <p>Approximate distance only. Location stays in this browser.</p>
-            {approximateLocation.state === "denied" && (
-              <p role="status">
-                Location permission was denied. Showing rooms by remaining gap.
-              </p>
-            )}
-            {approximateLocation.state === "unavailable" && (
-              <p role="status">
-                Location is unavailable. Showing rooms by remaining gap.
-              </p>
-            )}
-          </div>
-          <FilterChips
+      </header>
+      <CoverageNotice meta={data?.meta} />
+      <div className={`workspace${detail ? " workspace-with-detail" : ""}`}>
+        <section className="finder-controls">
+          <PlannerForm
             query={query}
-            buildings={buildings}
             onChange={(q) => setParams(serializeFinderQuery(q))}
-          />
-        </PlannerForm>
-        {buildingsFailed && <p>Building filters unavailable.</p>}
-      </section>
-      <section className="results-region" aria-label="Room results">
-        <CoverageNotice meta={data?.meta} />
-        <h2>Rooms with no scheduled class</h2>
-        {!valid ? (
-          <p role="alert">{invalidSearch}</p>
-        ) : !current ? (
-          <p role="status">Loading timetable…</p>
-        ) : current.error ? (
-          <>
-            <ErrorState error={current.error} />
-            <button type="button" onClick={() => setRetry((x) => x + 1)}>
-              Try again
-            </button>
-          </>
-        ) : data?.coverageStatus === "unsupported" ? (
-          <p role="status">Timetable coverage unavailable for this date.</p>
-        ) : data?.venues.length === 0 ? (
-          <EmptyState />
-        ) : (
-          sortedVenues.map((venue) => (
-            <ResultCard
-              key={venue.venueId}
-              venue={venue}
-              from={finderPath ?? location.pathname + location.search}
-              distance={
-                approximateLocation.coordinates
-                  ? haversineMetres(approximateLocation.coordinates, [
-                      venue.lat,
-                      venue.lng,
-                    ])
-                  : undefined
-              }
+          >
+            <div className="location-controls">
+              <button
+                type="button"
+                onClick={approximateLocation.request}
+                disabled={approximateLocation.state === "requesting"}
+              >
+                {approximateLocation.state === "requesting"
+                  ? "Getting location…"
+                  : "Use my location"}
+              </button>
+              <p>Approximate distance only. Location stays in this browser.</p>
+              {approximateLocation.state === "denied" && (
+                <p role="status">
+                  Location permission was denied. Showing rooms by remaining
+                  gap.
+                </p>
+              )}
+              {approximateLocation.state === "unavailable" && (
+                <p role="status">
+                  Location is unavailable. Showing rooms by remaining gap.
+                </p>
+              )}
+            </div>
+            <FilterChips
+              query={query}
+              buildings={buildings}
+              onChange={(q) => setParams(serializeFinderQuery(q))}
             />
-          ))
-        )}
-      </section>
-      {detail}
+          </PlannerForm>
+          {buildingsFailed && <p>Building filters unavailable.</p>}
+        </section>
+        <section className="results-region" aria-label="Room results">
+          <h2>Rooms with no scheduled class</h2>
+          {valid && data?.coverageStatus === "supported" && (
+            <p className="result-count">
+              {data.venues.length} rooms matching your search
+            </p>
+          )}
+          {!valid ? (
+            <p role="alert">{invalidSearch}</p>
+          ) : !current ? (
+            <p role="status">Loading timetable…</p>
+          ) : current.error ? (
+            <>
+              <ErrorState error={current.error} />
+              <button type="button" onClick={() => setRetry((x) => x + 1)}>
+                Try again
+              </button>
+            </>
+          ) : data?.coverageStatus === "unsupported" ? (
+            <p role="status">Timetable coverage unavailable for this date.</p>
+          ) : data?.venues.length === 0 ? (
+            <EmptyState />
+          ) : (
+            sortedVenues.map((venue) => (
+              <ResultCard
+                key={venue.venueId}
+                venue={venue}
+                from={finderPath ?? location.pathname + location.search}
+                distance={
+                  approximateLocation.coordinates
+                    ? haversineMetres(approximateLocation.coordinates, [
+                        venue.lat,
+                        venue.lng,
+                      ])
+                    : undefined
+                }
+              />
+            ))
+          )}
+        </section>
+        {detail}
+      </div>
     </div>
   );
 }

@@ -442,3 +442,26 @@ it("omits unusable unnamed building filters in finder context", async () => {
   await screen.findByRole("heading", { name: venue.title });
   expect(screen.queryByRole("button", { name: "(2)" })).toBeNull();
 });
+
+it("retries a failed current-week lookup while viewing another week", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-09-07T01:40:00Z"));
+  let failed = true;
+  vi.mocked(api.getVenue).mockImplementation(async (_, week) => {
+    if (week === 5 && failed) throw new Error("offline");
+    return {
+      meta,
+      week,
+      venue,
+      schedule: week === 5 ? schedule : [{ day: "MON", blocks: [] }],
+    };
+  });
+  open("/rooms/abc?week=3");
+  const retry = await screen.findByRole("button", {
+    name: "Retry current room status",
+  });
+  expect(screen.getByText(/Current room status unavailable/)).toBeTruthy();
+  failed = false;
+  fireEvent.click(retry);
+  expect(await screen.findByText("Class scheduled now")).toBeTruthy();
+});

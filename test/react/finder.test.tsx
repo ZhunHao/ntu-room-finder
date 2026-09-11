@@ -86,9 +86,9 @@ it("loads Now with 30 minutes and factual sorted room codes and exact finder ret
     expect.any(AbortSignal),
   );
   expect(screen.getByText("TR1 · TR2")).toBeTruthy();
-  expect(screen.getByRole("link", { name: /TR1/ }).getAttribute("href")).toBe(
-    "/rooms/a%2Fb?from=%2F%3Fduration%3D30%26building%3DNorth",
-  );
+  expect(
+    screen.getByRole("link", { name: "Tutorial room" }).getAttribute("href"),
+  ).toBe("/rooms/a%2Fb?from=%2F%3Fduration%3D30%26building%3DNorth");
   expect(
     screen.getByText(/Class timetable only · Access not guaranteed/),
   ).toBeTruthy();

@@ -215,3 +215,38 @@
     gap: 10px;
   }
 }
+
+.venue-codes,
+.current-room-status,
+.week-selector,
+.day-blocks,
+.class-disclosure {
+  font-family: var(--data-font);
+}
+.back-link,
+.venue-actions a,
+.directory-card a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.directory-card {
+  border: 2px solid var(--ink);
+  border-radius: 11px 8px 12px 9px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.venue-detail {
+  border: 2px solid var(--ink);
+  border-radius: 10px 15px 9px 13px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.weekday-tabs [aria-selected="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+@container timetable (max-width: 300px) {
+  .weekday-tabs {
+    grid-template-columns: repeat(3, minmax(44px, 1fr));
+  }
+}

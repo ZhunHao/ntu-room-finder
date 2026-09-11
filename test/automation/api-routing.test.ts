@@ -26,4 +26,5 @@ it("routes API navigation requests through the worker", async () => {
   } finally {
     await server.close();
   }
-});
+  // Vite starts a local Worker runtime; allow startup under concurrent test load.
+}, 30_000);

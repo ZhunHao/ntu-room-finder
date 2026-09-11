@@ -172,3 +172,110 @@
     gap: 12px;
   }
 }
+
+.app-header {
+  gap: 16px;
+  padding-block: 10px;
+}
+.wordmark {
+  margin-right: auto;
+  max-width: 320px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.nav-item[aria-current="page"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.finder-dateline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 14px 24px;
+}
+.finder-dateline h1 {
+  font-size: 1.5rem;
+  margin: 0 auto 0 0;
+}
+.finder-dateline p {
+  font: 0.8rem/1.5 var(--data-font);
+  margin: 0;
+}
+.finder-page > .coverage-notice {
+  border-inline: 0;
+  border-radius: 0;
+  padding: 10px 24px;
+  background: var(--paper);
+}
+.workspace {
+  gap: 24px;
+}
+.results-region h2 {
+  font-size: 1.4rem;
+  margin: 0;
+}
+.result-count {
+  font: 0.8rem var(--data-font);
+  margin: 8px 0 16px;
+}
+@container application (min-width: 1100px) {
+  .finder-controls {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+}
+@container application (min-width: 720px) and (max-width: 1099px) {
+  .location-controls {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin: 0;
+  }
+  .location-controls p {
+    flex: 1;
+    min-width: 200px;
+  }
+  .finder-controls {
+    margin-bottom: 0;
+  }
+  .filter-block {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 20px;
+  }
+}
+@container application (max-width: 719px) {
+  .app-header {
+    display: flex;
+  }
+  .app-header .doodle-character {
+    width: 52px;
+    height: 48px;
+  }
+  .finder-dateline {
+    padding: 12px 14px;
+    gap: 6px 12px;
+  }
+  .finder-dateline h1 {
+    width: 100%;
+    font-size: 1.3rem;
+  }
+  .finder-page > .coverage-notice {
+    padding: 10px 14px;
+    font-size: 0.85rem;
+  }
+}
+
+@container application (max-width: 1099px) {
+  .finder-page:has(.workspace-with-detail) > .finder-dateline,
+  .finder-page:has(.workspace-with-detail) > .coverage-notice {
+    display: none;
+  }
+}

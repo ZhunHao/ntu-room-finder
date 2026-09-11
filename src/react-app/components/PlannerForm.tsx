@@ -5,6 +5,7 @@ export function validFinderQuery(query: FinderQuery) {
   if (
     !Number.isSafeInteger(query.duration) ||
     query.duration <= 0 ||
+    query.duration > 1440 ||
     query.duration % 10 !== 0
   )
     return false;
@@ -115,6 +116,7 @@ export function PlannerForm({
             required
             type="number"
             min="10"
+            max="1440"
             step="10"
             value={duration}
             onChange={(e) =>

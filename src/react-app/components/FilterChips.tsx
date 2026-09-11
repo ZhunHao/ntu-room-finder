@@ -41,17 +41,23 @@ export function FilterChips({
       </fieldset>
       <fieldset>
         <legend>Building</legend>
-        <div className="chips">
-          {buildings.map((b) => (
-            <button
-              type="button"
-              key={b.name}
-              aria-pressed={query.buildings.includes(b.name)}
-              onClick={() => toggle("buildings", b.name)}
-            >
-              {b.name} ({b.venueCount})
-            </button>
-          ))}
+        <div
+          className="chips building-chips"
+          tabIndex={0}
+          aria-label="Building options"
+        >
+          {buildings
+            .filter((b) => b.name.trim())
+            .map((b) => (
+              <button
+                type="button"
+                key={b.name}
+                aria-pressed={query.buildings.includes(b.name)}
+                onClick={() => toggle("buildings", b.name)}
+              >
+                {b.name} ({b.venueCount})
+              </button>
+            ))}
         </div>
       </fieldset>
     </div>

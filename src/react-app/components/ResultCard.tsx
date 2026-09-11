@@ -29,16 +29,18 @@ export function ResultCard({
         <Link
           to={`/rooms/${encodeURIComponent(venue.venueId)}?from=${encodeURIComponent(localFinderPath(from))}`}
         >
-          {[...venue.timetableCodes].sort().join(" · ")}
+          {venue.title}
         </Link>
       </h3>
-      <p>{venue.title}</p>
+      <p className="venue-codes">
+        {[...venue.timetableCodes].sort().join(" · ")}
+      </p>
       <p>
-        {venue.buildingName ?? "Building unknown"} ·{" "}
-        {venue.floorName ?? "Floor unknown"}
+        {venue.buildingName || "Building unknown"} ·{" "}
+        {venue.floorName || "Floor unknown"}
       </p>
       {distance !== undefined && <p>{Math.round(distance)} m approx.</p>}
-      <strong>
+      <strong className="result-status">
         {next === null
           ? "No later class found today"
           : `No class scheduled until ${String(Math.floor(next / 60)).padStart(2, "0")}:${String(next % 60).padStart(2, "0")}`}

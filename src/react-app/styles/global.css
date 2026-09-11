@@ -43,3 +43,66 @@ h2,
 h3 {
   font-family: var(--display-font);
 }
+
+html {
+  font-family: system-ui, sans-serif;
+  line-height: 1.45;
+}
+button,
+input,
+select,
+textarea,
+summary {
+  min-height: 44px;
+  min-width: 44px;
+}
+button {
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 9px 6px 8px 7px;
+  background: var(--paper);
+  cursor: pointer;
+}
+button:disabled {
+  color: var(--muted-ink);
+  background: var(--hatch);
+  border-style: dashed;
+  cursor: default;
+}
+a {
+  text-underline-offset: 3px;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+}
+p {
+  line-height: 1.5;
+}
+.doodle-character {
+  width: 76px;
+  height: 68px;
+  flex: 0 0 auto;
+  color: var(--ink);
+  transform: rotate(3deg);
+  transition: transform 160ms ease;
+}
+.doodle-character--coral .doodle-character__body {
+  fill: var(--character-coral);
+}
+.doodle-character--mint .doodle-character__body {
+  fill: var(--character-mint);
+}
+.doodle-character--gold .doodle-character__body {
+  fill: var(--character-gold);
+}
+@media (prefers-reduced-motion: reduce) {
+  .doodle-character,
+  .doodle-character *,
+  .wordmark {
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+}

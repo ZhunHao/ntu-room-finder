@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { VenueScheduleBlock, VenueScheduleDay } from "../../contracts/api";
 export const timetableDays = [
   "MON",
@@ -22,6 +22,7 @@ export function WeeklyTimetable({
     block: VenueScheduleBlock;
   }>();
   const id = useId();
+  const origin = useRef<HTMLButtonElement | null>(null);
   return (
     <div className="timetable-container">
       <div
@@ -70,7 +71,9 @@ export function WeeklyTimetable({
               key={d}
               id={`${id}-day-${d}`}
               className={`timetable-day${d === day ? " selected-day" : ""}`}
-              aria-label={`${d} timetable`}
+              role="tabpanel"
+              aria-labelledby={`${id}-tab-${d}`}
+              tabIndex={0}
             >
               <h3>{d}</h3>
               <div className="day-blocks">
@@ -85,15 +88,16 @@ export function WeeklyTimetable({
                         block.occupancyFingerprint
                     }
                     aria-controls={`${id}-classes`}
-                    onClick={() =>
+                    onClick={(event) => {
+                      origin.current = event.currentTarget;
                       setSelected(
                         selected?.day === d &&
                           selected.block.occupancyFingerprint ===
                             block.occupancyFingerprint
                           ? undefined
                           : { day: d, block },
-                      )
-                    }
+                      );
+                    }}
                   >
                     Class scheduled{" "}
                     <span>
@@ -132,7 +136,13 @@ export function WeeklyTimetable({
                 </li>
               ))}
             </ul>
-            <button type="button" onClick={() => setSelected(undefined)}>
+            <button
+              type="button"
+              onClick={() => {
+                setSelected(undefined);
+                origin.current?.focus();
+              }}
+            >
               Close class details
             </button>
           </section>

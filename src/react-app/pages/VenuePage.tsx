@@ -195,6 +195,13 @@ export function VenuePage({ from }: { from?: string }) {
                   : "No later class found today"
               : "Current room status unavailable for this view."}
           </p>
+          {needsCurrentWeek &&
+            todayResult?.key === todayKey &&
+            !todayResult.data && (
+              <button type="button" onClick={() => setRetry((x) => x + 1)}>
+                Retry current room status
+              </button>
+            )}
         </>
       )}
       {missing ? (
