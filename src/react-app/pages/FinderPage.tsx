@@ -14,7 +14,7 @@ import { ResultCard } from "../components/ResultCard";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorState, invalidSearch } from "../components/ErrorState";
 import { useApproximateLocation } from "../hooks/useApproximateLocation";
-import { distanceMetres, sortVenues } from "../state/sortVenues";
+import { haversineMetres, sortVenues } from "../state/sortVenues";
 import "../styles/finder.css";
 export function FinderPage() {
   const [params, setParams] = useSearchParams();
@@ -168,7 +168,7 @@ export function FinderPage() {
               from={location.pathname + location.search}
               distance={
                 approximateLocation.coordinates
-                  ? distanceMetres(approximateLocation.coordinates, [
+                  ? haversineMetres(approximateLocation.coordinates, [
                       venue.lat,
                       venue.lng,
                     ])

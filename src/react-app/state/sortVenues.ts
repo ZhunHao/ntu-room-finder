@@ -2,7 +2,7 @@ import type { AvailableVenue } from "../../contracts/api";
 
 const EARTH_RADIUS_METRES = 6_371_000;
 
-export function distanceMetres(
+export function haversineMetres(
   [fromLat, fromLng]: [number, number],
   [toLat, toLng]: [number, number],
 ): number {
@@ -38,8 +38,8 @@ export function sortVenues(
   return [...venues].sort((left, right) => {
     if (coordinates) {
       const byDistance =
-        distanceMetres(coordinates, [left.lat, left.lng]) -
-        distanceMetres(coordinates, [right.lat, right.lng]);
+        haversineMetres(coordinates, [left.lat, left.lng]) -
+        haversineMetres(coordinates, [right.lat, right.lng]);
       if (byDistance !== 0) return byDistance;
     }
     return (

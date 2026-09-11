@@ -12,7 +12,7 @@ import type { AvailableVenue } from "../../src/contracts/api";
 import * as api from "../../src/react-app/api/client";
 import { useApproximateLocation } from "../../src/react-app/hooks/useApproximateLocation";
 import {
-  distanceMetres,
+  haversineMetres,
   sortVenues,
 } from "../../src/react-app/state/sortVenues";
 
@@ -53,7 +53,7 @@ function venue(
 
 describe("private approximate location sorting", () => {
   it("computes Haversine distance with the required earth radius", () => {
-    expect(distanceMetres([1.3483, 103.6831], [1.349, 103.684])).toBeCloseTo(
+    expect(haversineMetres([1.3483, 103.6831], [1.349, 103.684])).toBeCloseTo(
       126.7598411673,
       8,
     );
