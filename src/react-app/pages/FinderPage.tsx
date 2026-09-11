@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import type {
   AvailableVenuesResponse,
@@ -16,8 +16,20 @@ import { ErrorState, invalidSearch } from "../components/ErrorState";
 import { useApproximateLocation } from "../hooks/useApproximateLocation";
 import { haversineMetres, sortVenues } from "../state/sortVenues";
 import "../styles/finder.css";
-export function FinderPage() {
-  const [params, setParams] = useSearchParams();
+export function FinderPage({
+  finderPath,
+  detail,
+  onQueryChange,
+}: {
+  finderPath?: string;
+  detail?: ReactNode;
+  onQueryChange?: (params: URLSearchParams) => void;
+} = {}) {
+  const [routeParams, setRouteParams] = useSearchParams();
+  const params = finderPath
+    ? new URLSearchParams(finderPath.split("?")[1] ?? "")
+    : routeParams;
+  const setParams = onQueryChange ?? setRouteParams;
   const location = useLocation();
   const key = params.toString();
   const query = parseFinderQuery(params);
@@ -52,7 +64,8 @@ export function FinderPage() {
     const controller = new AbortController();
     getBuildings(controller.signal)
       .then((x) => {
-        if (!controller.signal.aborted) setBuildings(x.buildings);
+        if (!controller.signal.aborted)
+          setBuildings(x.buildings.filter((building) => building.name.trim()));
       })
       .catch(() => {
         if (!controller.signal.aborted) setBuildingsFailed(true);
@@ -92,7 +105,7 @@ export function FinderPage() {
     approximateLocation.coordinates,
   );
   return (
-    <div className="workspace">
+    <div className={`workspace${detail ? " workspace-with-detail" : ""}`}>
       <section className="finder-controls">
         <h1>Find a room</h1>
         <p>
@@ -165,7 +178,7 @@ export function FinderPage() {
             <ResultCard
               key={venue.venueId}
               venue={venue}
-              from={location.pathname + location.search}
+              from={finderPath ?? location.pathname + location.search}
               distance={
                 approximateLocation.coordinates
                   ? haversineMetres(approximateLocation.coordinates, [
@@ -178,6 +191,7 @@ export function FinderPage() {
           ))
         )}
       </section>
+      {detail}
     </div>
   );
 }

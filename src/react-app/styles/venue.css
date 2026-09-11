@@ -1,0 +1,217 @@
+.room-directory,
+.standalone-venue {
+  max-width: 1280px;
+  margin: auto;
+  padding: 24px;
+  min-width: 0;
+}
+.directory-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 24px 0;
+}
+.directory-filters label,
+.week-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.directory-filters input,
+.directory-filters select,
+.week-selector select {
+  min-height: 44px;
+  max-width: 100%;
+  font: inherit;
+  padding: 8px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+}
+.directory-filters label:first-child {
+  flex: 1;
+  min-width: 200px;
+}
+.directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+}
+.directory-card {
+  padding: 20px;
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.directory-card h2 {
+  font-size: 1.05rem;
+}
+.directory-pagination,
+.venue-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 20px 0;
+}
+.venue-detail {
+  min-width: 0;
+  padding: 24px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.venue-detail .coverage-notice {
+  margin-top: 16px;
+}
+.venue-detail h1 {
+  font-size: 1.6rem;
+}
+.back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+}
+.venue-codes {
+  font-weight: 700;
+}
+.current-room-status {
+  padding: 12px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+}
+.timetable-container {
+  container-type: inline-size;
+  container-name: timetable;
+  min-width: 0;
+  margin-top: 24px;
+}
+.weekday-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  margin-bottom: 16px;
+}
+.weekday-tabs button {
+  padding: 8px 2px;
+  min-height: 44px;
+  font-size: 0.8rem;
+}
+.weekday-tabs [aria-selected="true"] {
+  background: var(--hatch);
+  font-weight: 700;
+}
+.weekly-timetable {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.timetable-day {
+  display: none;
+  min-width: 0;
+}
+.timetable-day.selected-day {
+  display: block;
+}
+.timetable-day h3 {
+  font-size: 0.85rem;
+  margin: 0 0 20px;
+}
+.day-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.scheduled-block {
+  min-height: 44px;
+  width: 100%;
+  padding: 12px 8px;
+  border: 1px solid var(--ink);
+  border-radius: 5px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--paper) 0 5px,
+    var(--hatch) 5px 7px
+  );
+  color: var(--ink);
+  text-align: left;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.scheduled-block span {
+  display: block;
+}
+.scheduled-block[aria-expanded="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.class-disclosure {
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 16px;
+}
+.class-disclosure ul {
+  padding-left: 20px;
+}
+.class-disclosure li {
+  margin-bottom: 16px;
+}
+.day-empty {
+  font-size: 0.85rem;
+  color: var(--muted-ink);
+}
+.workspace-with-detail > .finder-controls,
+.workspace-with-detail > .results-region {
+  display: none;
+}
+.workspace-with-detail {
+  display: block !important;
+}
+@container timetable (min-width:700px) {
+  .weekday-tabs {
+    display: none;
+  }
+  .weekly-timetable {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .timetable-day {
+    display: block;
+  }
+  .scheduled-block {
+    font-size: 0.8rem;
+  }
+}
+@container application (min-width:1100px) {
+  .workspace.workspace-with-detail {
+    display: grid !important;
+    grid-template-columns: 320px minmax(0, 1fr) 420px;
+  }
+  .workspace-with-detail > .finder-controls,
+  .workspace-with-detail > .results-region {
+    display: block;
+  }
+  .workspace-with-detail > .venue-detail {
+    border-left: 1px solid var(--ink);
+    padding: 20px;
+  }
+}
+@container application (max-width:599px) {
+  .room-directory,
+  .standalone-venue {
+    padding: 12px;
+  }
+  .venue-detail {
+    padding: 16px;
+  }
+  .directory-filters {
+    flex-direction: column;
+  }
+  .directory-filters label:first-child {
+    min-width: 0;
+  }
+  .directory-pagination {
+    gap: 10px;
+  }
+}
