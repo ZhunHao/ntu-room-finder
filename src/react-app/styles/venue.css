@@ -250,3 +250,7 @@
     grid-template-columns: repeat(3, minmax(44px, 1fr));
   }
 }
+
+.room-metadata {
+  font-family: var(--data-font);
+}

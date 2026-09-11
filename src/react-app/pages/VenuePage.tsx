@@ -153,7 +153,7 @@ export function VenuePage({ from }: { from?: string }) {
           <p className="venue-codes">
             {[...venue.timetableCodes].sort().join(" · ")}
           </p>
-          <p>
+          <p className="room-metadata">
             {venue.buildingName || "Building unknown"} ·{" "}
             {venue.floorName || "Floor unknown"}
           </p>

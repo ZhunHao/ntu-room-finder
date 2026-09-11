@@ -121,17 +121,19 @@ export function RoomDirectoryPage() {
         </div>
       ) : (
         <>
-          <p>{data?.pagination.total ?? 0} mapped rooms</p>
+          <p className="room-metadata">
+            {data?.pagination.total ?? 0} mapped rooms
+          </p>
           <div className="directory-grid">
             {data?.venues.map((venue) => (
               <article className="directory-card" key={venue.venueId}>
-                <h2>
+                <h2 className="venue-codes">
                   <Link to={`/rooms/${encodeURIComponent(venue.venueId)}`}>
                     {[...venue.timetableCodes].sort().join(" · ")}
                   </Link>
                 </h2>
                 <p>{venue.title}</p>
-                <p>
+                <p className="room-metadata">
                   {venue.buildingName || "Building unknown"} ·{" "}
                   {venue.floorName || "Floor unknown"}
                 </p>
@@ -150,7 +152,7 @@ export function RoomDirectoryPage() {
             >
               Previous page
             </button>
-            <span>
+            <span className="room-metadata">
               Page {page} of{" "}
               {Math.max(
                 1,

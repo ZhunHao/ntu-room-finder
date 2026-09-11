@@ -204,3 +204,43 @@ it("keeps factual room statuses readable when all stylesheets are disabled", () 
     style.remove();
   }
 });
+
+it.each(["click", "ArrowRight", "ArrowLeft", "Home", "End"])(
+  "closes class details when choosing a day with %s",
+  (action) => {
+    render(
+      <WeeklyTimetable
+        schedule={[
+          {
+            day: action === "Home" ? "TUE" : "MON",
+            blocks: [
+              {
+                occupancyFingerprint: "one",
+                startMinute: 600,
+                endMinute: 660,
+                courseRefs: [],
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    if (action === "Home")
+      fireEvent.click(screen.getByRole("tab", { name: "TUE" }));
+    fireEvent.click(screen.getByRole("button", { name: /Class scheduled/ }));
+    const tab = screen.getByRole("tab", {
+      name: action === "Home" ? "TUE" : "MON",
+    });
+    tab.focus();
+    if (action === "click") {
+      const next = screen.getByRole("tab", { name: "TUE" });
+      next.focus();
+      fireEvent.click(next);
+    } else fireEvent.keyDown(tab, { key: action });
+    expect(
+      screen.queryByRole("button", { name: "Close class details" }),
+    ).toBeNull();
+    expect(document.activeElement?.getAttribute("role")).toBe("tab");
+    expect(document.activeElement?.getAttribute("aria-selected")).toBe("true");
+  },
+);

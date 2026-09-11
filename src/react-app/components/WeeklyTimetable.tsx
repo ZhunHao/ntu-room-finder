@@ -23,6 +23,11 @@ export function WeeklyTimetable({
   }>();
   const id = useId();
   const origin = useRef<HTMLButtonElement | null>(null);
+  function chooseDay(nextDay: (typeof timetableDays)[number]) {
+    setSelected(undefined);
+    origin.current = null;
+    setDay(nextDay);
+  }
   return (
     <div className="timetable-container">
       <div
@@ -38,7 +43,7 @@ export function WeeklyTimetable({
             aria-selected={d === day}
             aria-controls={`${id}-day-${d}`}
             tabIndex={d === day ? 0 : -1}
-            onClick={() => setDay(d)}
+            onClick={() => chooseDay(d)}
             onKeyDown={(event) => {
               const next =
                 event.key === "ArrowRight"
@@ -52,7 +57,7 @@ export function WeeklyTimetable({
                         : null;
               if (next !== null) {
                 event.preventDefault();
-                setDay(timetableDays[next]);
+                chooseDay(timetableDays[next]);
                 document
                   .getElementById(`${id}-tab-${timetableDays[next]}`)
                   ?.focus();
