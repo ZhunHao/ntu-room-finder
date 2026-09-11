@@ -13,7 +13,8 @@
     "test:watch": "vitest --config vitest.config.ts",
     "cf:typegen": "wrangler types",
     "bundle:sql": "node scripts/render-d1-sql.mjs",
-    "publish:local": "node scripts/publish-dataset.mjs --database ntu-room-finder --local"
+    "publish:local": "node scripts/publish-dataset.mjs --database ntu-room-finder --local",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "hono": "4.13.7",
@@ -35,6 +36,7 @@
     "typescript": "7.0.2",
     "vite": "8.2.2",
     "vitest": "4.1.11",
-    "wrangler": "4.129.1"
+    "wrangler": "4.129.1",
+    "@playwright/test": "1.63.0"
   }
 }

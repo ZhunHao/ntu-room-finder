@@ -13,6 +13,8 @@
 }
 .directory-filters label,
 .week-selector {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -226,6 +228,7 @@
 .back-link,
 .venue-actions a,
 .directory-card a {
+  min-width: 44px;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
