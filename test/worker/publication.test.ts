@@ -549,20 +549,36 @@ describe("publisher arguments", () => {
   it("rejects the local-dev sentinel before a remote command", async () => {
     const root = await tempRoot();
     const { bundle } = await writeBundle(root);
+    await writeFile(
+      join(root, "wrangler.jsonc"),
+      JSON.stringify({
+        d1_databases: [{
+          binding: "DB",
+          database_name: "ntu-room-finder",
+          database_id: "local-dev",
+        }],
+      }),
+    );
+    let commands = 0;
     await expect(
-      execFileAsync(
-        "node",
-        [
-          "scripts/publish-dataset.mjs",
+      publishDataset(
+        parsePublishArgs([
           "--bundle",
           bundle,
           "--database",
           "ntu-room-finder",
           "--remote",
-        ],
-        { cwd: projectRoot },
+        ]),
+        {
+          projectDirectory: root,
+          execFile: async () => {
+            commands += 1;
+            throw new Error("Remote commands must not run for a local sentinel");
+          },
+        },
       ),
-    ).rejects.toMatchObject({ stderr: expect.stringMatching(/local-dev/) });
+    ).rejects.toThrow(/local-dev/);
+    expect(commands).toBe(0);
   });
 });
 
