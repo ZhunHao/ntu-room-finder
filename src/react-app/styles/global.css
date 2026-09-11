@@ -34,7 +34,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--character-coral);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
 
