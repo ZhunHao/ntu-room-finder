@@ -1,0 +1,45 @@
+import { Link } from "react-router-dom";
+import type { AvailableVenue } from "../../contracts/api";
+export function localFinderPath(value: string): string {
+  try {
+    const decoded = decodeURIComponent(value);
+    if (
+      /^[/?]/.test(value) &&
+      (value === "/" || value.startsWith("/?")) &&
+      !/[\\\r\n]/.test(decoded) &&
+      !decoded.startsWith("//")
+    )
+      return value;
+  } catch {}
+  return "/";
+}
+export function ResultCard({
+  venue,
+  from,
+}: {
+  venue: AvailableVenue;
+  from: string;
+}) {
+  const next = venue.nextBookingMinute;
+  return (
+    <article className="result-card">
+      <h3>
+        <Link
+          to={`/rooms/${encodeURIComponent(venue.venueId)}?from=${encodeURIComponent(localFinderPath(from))}`}
+        >
+          {[...venue.timetableCodes].sort().join(" · ")}
+        </Link>
+      </h3>
+      <p>{venue.title}</p>
+      <p>
+        {venue.buildingName ?? "Building unknown"} ·{" "}
+        {venue.floorName ?? "Floor unknown"}
+      </p>
+      <strong>
+        {next === null
+          ? "No later class found today"
+          : `No class scheduled until ${String(Math.floor(next / 60)).padStart(2, "0")}:${String(next % 60).padStart(2, "0")}`}
+      </strong>
+    </article>
+  );
+}

@@ -1,0 +1,74 @@
+.form-stack,
+.plan-fields {
+  display: grid;
+  gap: 14px;
+}
+.form-stack label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+.form-stack input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 7px 5px 8px 6px;
+}
+.mode-switch,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.form-stack button {
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px 7px 9px 6px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.form-stack button[aria-pressed="true"],
+.form-stack .find-button {
+  background: var(--ink);
+  color: var(--paper);
+}
+.filter-block fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 14px 0;
+}
+.filter-block legend {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.coverage-notice {
+  padding: 12px;
+  border: 2px dashed var(--ink);
+}
+.coverage-notice span {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}
+.result-card {
+  padding: 16px;
+  margin-block: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 11px 8px 12px 9px;
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+  overflow-wrap: anywhere;
+}
+.result-card h3,
+.result-card p {
+  margin: 0 0 8px;
+}
+.result-card h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

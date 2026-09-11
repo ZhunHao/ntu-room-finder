@@ -1,7 +1,12 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import App from "../../src/react-app/App";
+vi.mock("../../src/react-app/api/client", () => ({
+  getBuildings: vi.fn(() => new Promise(() => {})),
+  getStatus: vi.fn(() => new Promise(() => {})),
+  getAvailableVenues: vi.fn(() => new Promise(() => {})),
+}));
 afterEach(cleanup);
 it.each([
   ["/", "Find a room"],

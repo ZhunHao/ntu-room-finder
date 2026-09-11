@@ -88,13 +88,27 @@ it("preserves cancellation during body reading", async () => {
   const aborted = new DOMException("Aborted", "AbortError");
   vi.stubGlobal(
     "fetch",
-    vi
-      .fn()
-      .mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: () => Promise.reject(aborted),
-      }),
+    vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.reject(aborted),
+    }),
   );
   await expect(getBuildings()).rejects.toBe(aborted);
+});
+
+it("sends planned date, start and duration without client-only mode", async () => {
+  const fetcher = vi.fn().mockResolvedValue(new Response("{}"));
+  vi.stubGlobal("fetch", fetcher);
+  await getAvailableVenues({
+    mode: "plan",
+    date: "2026-09-12",
+    start: "23:30",
+    duration: 30,
+    buildings: [],
+    types: [],
+  });
+  expect(fetcher.mock.calls[0][0]).toBe(
+    "/api/venues/available?duration=30&date=2026-09-12&start=23%3A30",
+  );
 });
