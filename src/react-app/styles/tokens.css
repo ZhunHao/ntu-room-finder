@@ -1,0 +1,11 @@
+:root {
+  --ink: #111111;
+  --paper: #fffefa;
+  --hatch: #e7e7e3;
+  --muted-ink: #454545;
+  --character-coral: #ff8065;
+  --character-mint: #78d1b4;
+  --character-gold: #ffc857;
+  --display-font: "Chalkboard SE", "Comic Sans MS", "Bradley Hand", cursive;
+  --data-font: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

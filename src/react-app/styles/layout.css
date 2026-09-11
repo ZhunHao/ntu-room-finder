@@ -1,0 +1,174 @@
+.app-shell {
+  container-name: application;
+  container-type: inline-size;
+  inline-size: 100%;
+  min-block-size: 100vh;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 30;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: translateY(-160%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 24px 12px;
+  border-block-end: 3px solid var(--ink);
+  background: var(--paper);
+}
+
+.wordmark {
+  font: 700 27px/0.95 var(--display-font);
+  letter-spacing: -1px;
+  text-decoration: none;
+  transform: rotate(-0.8deg);
+}
+
+.primary-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-item {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 16px;
+  border: 2px solid var(--ink);
+  border-radius: 13px 9px 12px 10px;
+  background: var(--paper);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+#main-content {
+  min-inline-size: 0;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 28px;
+  padding: 24px;
+}
+
+.finder-controls,
+.venue-panel {
+  align-self: start;
+  padding: 16px;
+  border: 2px solid var(--ink);
+  border-radius: 10px 15px 9px 13px;
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.results-region {
+  min-inline-size: 0;
+}
+
+@container application (min-width: 1100px) {
+  .workspace:has(.venue-panel) {
+    grid-template-columns: 320px minmax(0, 1fr) 420px;
+  }
+}
+
+@container application (min-width: 720px) and (max-width: 1099px) {
+  .workspace {
+    grid-template-columns: minmax(0, 760px);
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .finder-controls {
+    margin-block-end: 20px;
+  }
+
+  .form-stack {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 14px;
+  }
+
+  .mode-switch,
+  .plan-fields,
+  .filter-block,
+  .find-button {
+    grid-column: 1 / -1;
+  }
+
+  .plan-fields {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr;
+    gap: 14px;
+  }
+}
+
+@container application (max-width: 719px) {
+  #main-content {
+    padding-block-end: 68px;
+  }
+
+  .app-header {
+    display: block;
+    padding: 13px 14px 11px;
+  }
+
+  .wordmark {
+    font-size: 23px;
+  }
+
+  .primary-nav {
+    position: fixed;
+    z-index: 20;
+    inset-block-end: 0;
+    inset-inline: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border-block-start: 3px solid var(--ink);
+    background: var(--paper);
+  }
+
+  .nav-item {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .nav-item + .nav-item {
+    border-inline-start: 2px solid var(--ink);
+  }
+
+  .workspace {
+    display: block;
+    padding: 14px;
+  }
+
+  .finder-controls {
+    margin-block-end: 18px;
+    padding: 13px;
+  }
+
+  .form-stack,
+  .plan-fields {
+    display: grid;
+    gap: 12px;
+  }
+}
