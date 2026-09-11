@@ -76,3 +76,21 @@ export type VenueDetailResponse = {
   venue: VenueSummary;
   schedule: VenueScheduleDay[];
 };
+
+export type StatusResponse = {
+  meta: ApiMeta;
+  date: string;
+  weekday: string;
+  teachingWeek: number | null;
+  periodType: string;
+  coverageStatus: CoverageStatus;
+};
+
+export type AvailableVenuesResponse = {
+  meta: ApiMeta;
+  date: string;
+  start: string;
+  duration: number;
+  coverageStatus: CoverageStatus;
+  venues: AvailableVenue[];
+};
