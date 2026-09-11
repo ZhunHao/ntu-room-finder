@@ -63,6 +63,24 @@
   box-shadow: 3px 3px 0 var(--ink);
   overflow-wrap: anywhere;
 }
+.location-controls {
+  margin-block: 14px;
+}
+.location-controls button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px 7px 9px 6px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.location-controls button:disabled {
+  cursor: wait;
+}
+.location-controls p {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+}
 .result-card h3,
 .result-card p {
   margin: 0 0 8px;

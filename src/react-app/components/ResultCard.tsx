@@ -16,9 +16,11 @@ export function localFinderPath(value: string): string {
 export function ResultCard({
   venue,
   from,
+  distance,
 }: {
   venue: AvailableVenue;
   from: string;
+  distance?: number;
 }) {
   const next = venue.nextBookingMinute;
   return (
@@ -35,6 +37,7 @@ export function ResultCard({
         {venue.buildingName ?? "Building unknown"} ·{" "}
         {venue.floorName ?? "Floor unknown"}
       </p>
+      {distance !== undefined && <p>{Math.round(distance)} m approx.</p>}
       <strong>
         {next === null
           ? "No later class found today"

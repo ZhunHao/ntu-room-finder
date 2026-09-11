@@ -13,6 +13,8 @@ import { PlannerForm, validFinderQuery } from "../components/PlannerForm";
 import { ResultCard } from "../components/ResultCard";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorState, invalidSearch } from "../components/ErrorState";
+import { useApproximateLocation } from "../hooks/useApproximateLocation";
+import { distanceMetres, sortVenues } from "../state/sortVenues";
 import "../styles/finder.css";
 export function FinderPage() {
   const [params, setParams] = useSearchParams();
@@ -33,6 +35,7 @@ export function FinderPage() {
   const [buildings, setBuildings] = useState<BuildingSummary[]>([]);
   const [status, setStatus] = useState<StatusResponse>();
   const [clock, setClock] = useState(() => new Date());
+  const approximateLocation = useApproximateLocation();
   const date = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Singapore",
     year: "numeric",
@@ -84,6 +87,10 @@ export function FinderPage() {
   }, [key, requestKey, valid]);
   const current = result?.key === requestKey ? result : undefined;
   const data = current?.data;
+  const sortedVenues = sortVenues(
+    data?.venues ?? [],
+    approximateLocation.coordinates,
+  );
   return (
     <div className="workspace">
       <section className="finder-controls">
@@ -105,6 +112,28 @@ export function FinderPage() {
           query={query}
           onChange={(q) => setParams(serializeFinderQuery(q))}
         >
+          <div className="location-controls">
+            <button
+              type="button"
+              onClick={approximateLocation.request}
+              disabled={approximateLocation.state === "requesting"}
+            >
+              {approximateLocation.state === "requesting"
+                ? "Getting location…"
+                : "Use my location"}
+            </button>
+            <p>Approximate distance only. Location stays in this browser.</p>
+            {approximateLocation.state === "denied" && (
+              <p role="status">
+                Location permission was denied. Showing rooms by remaining gap.
+              </p>
+            )}
+            {approximateLocation.state === "unavailable" && (
+              <p role="status">
+                Location is unavailable. Showing rooms by remaining gap.
+              </p>
+            )}
+          </div>
           <FilterChips
             query={query}
             buildings={buildings}
@@ -132,11 +161,19 @@ export function FinderPage() {
         ) : data?.venues.length === 0 ? (
           <EmptyState />
         ) : (
-          data?.venues.map((venue) => (
+          sortedVenues.map((venue) => (
             <ResultCard
               key={venue.venueId}
               venue={venue}
               from={location.pathname + location.search}
+              distance={
+                approximateLocation.coordinates
+                  ? distanceMetres(approximateLocation.coordinates, [
+                      venue.lat,
+                      venue.lng,
+                    ])
+                  : undefined
+              }
             />
           ))
         )}
