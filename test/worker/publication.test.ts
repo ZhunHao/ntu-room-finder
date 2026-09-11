@@ -292,6 +292,7 @@ describe("D1 SQL renderer", () => {
       await expect(
         readFile(join(secondOutput, filename), "utf8"),
       ).resolves.toBe(sql);
+      expect(Buffer.byteLength(sql, "utf8")).toBeLessThan(100_000);
       expect(sql).not.toMatch(/\b(?:BEGIN|COMMIT)\b/i);
       if (filename >= "001" && filename <= "899") {
         expect(sql).toContain(`'${datasetId}'`);
@@ -407,6 +408,34 @@ describe("D1 SQL renderer", () => {
       ),
     });
     await expect(readdir(ownedTemp)).resolves.toEqual([]);
+  });
+
+  it("rejects oversized validation SQL caused by a long dataset ID", async () => {
+    const root = await tempRoot();
+    const { bundle } = await writeBundle(root, {
+      acadsem: "A".repeat(10_000),
+    });
+
+    await expect(renderBundle(bundle, join(root, "sql"))).rejects.toThrow(
+      /900-validate\.sql.*\d+ bytes.*100000 bytes/i,
+    );
+  });
+
+  it("renders a dataset ID whose generated guards remain below the byte limit", async () => {
+    const root = await tempRoot();
+    const { bundle } = await writeBundle(root, {
+      acadsem: "A".repeat(6_000),
+    });
+    const output = join(root, "sql");
+
+    await renderBundle(bundle, output);
+
+    const validationSql = await readFile(
+      join(output, "900-validate.sql"),
+      "utf8",
+    );
+    expect(Buffer.byteLength(validationSql, "utf8")).toBeGreaterThan(90_000);
+    expect(Buffer.byteLength(validationSql, "utf8")).toBeLessThan(100_000);
   });
 
   it("rejects tampered content and invalid or unpublishable manifests", async () => {

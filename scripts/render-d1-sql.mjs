@@ -433,6 +433,15 @@ function attemptCondition(publicationAttemptId) {
     : `publication_attempt_id = ${sqlString(publicationAttemptId)}`;
 }
 
+function assertSqlStatementSize(filename, description, sql) {
+  const bytes = Buffer.byteLength(sql, "utf8");
+  if (bytes >= MAX_SQL_BYTES) {
+    fail(
+      `${filename} ${description} renders to ${bytes} bytes; D1 statements must be less than ${MAX_SQL_BYTES} bytes`,
+    );
+  }
+}
+
 function renderInsert(table, tuples, suffix) {
   return `INSERT INTO ${table.table} (${table.columns.join(", ")})\nSELECT * FROM (VALUES\n${tuples.join(",\n")}${suffix}`;
 }
@@ -594,7 +603,20 @@ function buildActivationSql(datasetId, hash, counts) {
   const id = sqlString(datasetId);
   const sha = sqlString(hash);
   const guard = buildActivationGuard(id, sha, counts);
-  return `-- This file is deliberately separate and must run only after 900-validate.sql passes.\nUPDATE dataset_versions\nSET state = 'retained'\nWHERE state = 'active' AND dataset_id <> ${id} AND ${guard};\n\nUPDATE dataset_versions\nSET state = 'active', activated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')\nWHERE dataset_id = ${id} AND state = 'candidate' AND content_sha256 = ${sha} AND ${guard};\n\nUPDATE app_state\nSET value = ${id}\nWHERE key = 'active_dataset_id'\n  AND EXISTS (SELECT 1 FROM dataset_versions\n    WHERE dataset_id = ${id} AND state = 'active' AND content_sha256 = ${sha});\n\nSELECT a.value AS active_dataset_id, d.state, d.content_sha256\nFROM app_state AS a\nLEFT JOIN dataset_versions AS d ON d.dataset_id = a.value\nWHERE a.key = 'active_dataset_id';\n`;
+  const statements = [
+    `-- This file is deliberately separate and must run only after 900-validate.sql passes.\nUPDATE dataset_versions\nSET state = 'retained'\nWHERE state = 'active' AND dataset_id <> ${id} AND ${guard};`,
+    `UPDATE dataset_versions\nSET state = 'active', activated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')\nWHERE dataset_id = ${id} AND state = 'candidate' AND content_sha256 = ${sha} AND ${guard};`,
+    `UPDATE app_state\nSET value = ${id}\nWHERE key = 'active_dataset_id'\n  AND EXISTS (SELECT 1 FROM dataset_versions\n    WHERE dataset_id = ${id} AND state = 'active' AND content_sha256 = ${sha});`,
+    `SELECT a.value AS active_dataset_id, d.state, d.content_sha256\nFROM app_state AS a\nLEFT JOIN dataset_versions AS d ON d.dataset_id = a.value\nWHERE a.key = 'active_dataset_id';`,
+  ];
+  statements.forEach((statement, index) => {
+    assertSqlStatementSize(
+      "999-activate.sql",
+      `statement ${index + 1}`,
+      statement,
+    );
+  });
+  return `${statements.join("\n\n")}\n`;
 }
 
 async function loadBundle(bundleDirectory) {
@@ -732,12 +754,11 @@ export async function renderBundle(
   try {
     const files = [];
     const datasetSql = `-- manifest_json stores the exact validated manifest.json bytes.\nINSERT INTO dataset_versions (\n  dataset_id, acadsem, state, publication_attempt_id, source_timestamp, content_sha256,\n  manifest_json, created_at, activated_at\n) VALUES (\n  ${sqlString(loaded.datasetId)}, ${sqlString(loaded.manifest.acadsem)}, 'candidate', ${publicationAttemptId === null ? "NULL" : sqlString(publicationAttemptId)},\n  ${sqlString(loaded.manifest.source_timestamp)}, ${sqlString(loaded.contentSha256)},\n  ${sqlString(loaded.manifest.rawText)}, ${sqlString(loaded.manifest.source_timestamp)}, NULL\n);\n`;
-    const datasetBytes = Buffer.byteLength(datasetSql, "utf8");
-    if (datasetBytes >= MAX_SQL_BYTES) {
-      fail(
-        `000-dataset.sql manifest_json statement renders to ${datasetBytes} bytes; D1 statements must be less than ${MAX_SQL_BYTES} bytes`,
-      );
-    }
+    assertSqlStatementSize(
+      "000-dataset.sql",
+      "manifest_json statement",
+      datasetSql,
+    );
     await writeFile(join(output, "000-dataset.sql"), datasetSql);
     files.push("000-dataset.sql");
 
@@ -763,10 +784,17 @@ export async function renderBundle(
     const counts = Object.fromEntries(
       TABLES.map((table) => [table.key, loaded.rowsByKey[table.key].length]),
     );
-    await writeFile(
-      join(output, "900-validate.sql"),
-      buildValidationSql(loaded.datasetId, loaded.contentSha256, counts),
+    const validationSql = buildValidationSql(
+      loaded.datasetId,
+      loaded.contentSha256,
+      counts,
     );
+    assertSqlStatementSize(
+      "900-validate.sql",
+      "validation statement",
+      validationSql,
+    );
+    await writeFile(join(output, "900-validate.sql"), validationSql);
     await writeFile(
       join(output, "999-activate.sql"),
       buildActivationSql(loaded.datasetId, loaded.contentSha256, counts),
