@@ -1,6 +1,6 @@
 # NTU Room Finder Device-Agnostic Frontend Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Deliver the approved finder, planner, room directory, and venue-detail experience with feature parity across narrow, medium, and wide containers.
 
@@ -56,7 +56,7 @@ playwright.config.ts
 - Modify: `src/react-app/main.tsx`
 - Create: `test/react/finder-query.test.ts`
 
-- [ ] **Step 1: Write failing query-state tests**
+- [x] **Step 1: Write failing query-state tests**
 
 ```typescript
 import { describe, expect, it } from "vitest";
@@ -74,13 +74,13 @@ describe("finder query", () => {
 });
 ```
 
-- [ ] **Step 2: Run and verify missing-module failure**
+- [x] **Step 2: Run and verify missing-module failure**
 
 Run: `npm run test:unit -- test/react/finder-query.test.ts`
 
 Expected: FAIL because `finderQuery.ts` does not exist.
 
-- [ ] **Step 3: Implement the discriminated query type and parser**
+- [x] **Step 3: Implement the discriminated query type and parser**
 
 ```typescript
 export type FinderQuery =
@@ -106,11 +106,11 @@ export function serializeFinderQuery(query: FinderQuery): URLSearchParams {
 }
 ```
 
-- [ ] **Step 4: Implement one typed fetch boundary and routes**
+- [x] **Step 4: Implement one typed fetch boundary and routes**
 
 `api/client.ts` exports `getStatus`, `getAvailableVenues`, `getBuildings`, `getVenues`, and `getVenue`. Each checks `response.ok`, parses the API contract from `src/contracts/api.ts`, and throws `ApiClientError` containing HTTP status plus public error code. `App.tsx` declares `/`, `/rooms`, and `/rooms/:venueId`; unknown paths redirect to `/`.
 
-- [ ] **Step 5: Verify and commit**
+- [x] **Step 5: Verify and commit**
 
 Run: `npm run test:unit -- test/react/finder-query.test.ts && npm run typecheck`
 
@@ -131,7 +131,7 @@ git commit -m "feat: add frontend routing and query state"
 - Modify: `src/react-app/main.tsx`
 - Create: `test/react/responsive.test.tsx`
 
-- [ ] **Step 1: Write failing semantic-layout tests**
+- [x] **Step 1: Write failing semantic-layout tests**
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -147,13 +147,13 @@ it("exposes the same primary navigation independent of width", () => {
 });
 ```
 
-- [ ] **Step 2: Run and verify missing-component failure**
+- [x] **Step 2: Run and verify missing-component failure**
 
 Run: `npm run test:unit -- test/react/responsive.test.tsx`
 
 Expected: FAIL because `AppShell` does not exist.
 
-- [ ] **Step 3: Implement semantic shell and monochrome tokens**
+- [x] **Step 3: Implement semantic shell and monochrome tokens**
 
 ```css
 /* src/react-app/styles/tokens.css */
@@ -182,11 +182,11 @@ export function AppShell({ children }: React.PropsWithChildren) {
 }
 ```
 
-- [ ] **Step 4: Add container-based layout rules**
+- [x] **Step 4: Add container-based layout rules**
 
 Make `.app-shell` a size container. Below 720px, stack controls/results and pin compact navigation. From 720px through 1099px, use top navigation with an inline controls panel and centred results. At 1100px and wider, use a 320px controls column plus results; when venue details are selected, add a 420px adjacent detail region. Do not use user-agent selectors or hide features at any width.
 
-- [ ] **Step 5: Verify and commit**
+- [x] **Step 5: Verify and commit**
 
 Run: `npm run test:unit -- test/react/responsive.test.tsx && npm run typecheck && npm run build`
 
@@ -209,25 +209,25 @@ git commit -m "feat: add device-agnostic application shell"
 - Create: `src/react-app/pages/FinderPage.tsx`
 - Create: `test/react/finder.test.tsx`
 
-- [ ] **Step 1: Write failing finder behavior tests**
+- [x] **Step 1: Write failing finder behavior tests**
 
 Mock API responses and test these exact outcomes: Now initially requests a 30-minute minimum; switching to planner requires date, ten-minute start, and duration; filter changes update the URL; only returned qualifying rooms render; cards say “No class scheduled until 16:30” or “No later class found today”; unsupported coverage renders no cards; HTTP 503 renders “Timetable data unavailable”; zero matches renders “No matching rooms found.”
 
-- [ ] **Step 2: Run tests and verify failures**
+- [x] **Step 2: Run tests and verify failures**
 
 Run: `npm run test:unit -- test/react/finder.test.tsx`
 
 Expected: FAIL because finder components do not exist.
 
-- [ ] **Step 3: Implement the factual components**
+- [x] **Step 3: Implement the factual components**
 
 `CoverageNotice` always renders “Class timetable only · Access not guaranteed” and the API source timestamp. `PlannerForm` uses native date and time inputs with `step=600`; it prevents submission unless the interval stays on one date. `ResultCard` shows the venue's sorted timetable codes without inventing a preferred alias, uses API minutes to render the two approved status phrases, and links with an encoded local finder path, for example `/rooms/poi_1?from=%2F%3Fmode%3Dnow`. Validate `from` as a path beginning with `/` and never treat it as an external URL.
 
-- [ ] **Step 4: Implement FinderPage state transitions**
+- [x] **Step 4: Implement FinderPage state transitions**
 
 Read query state from `useSearchParams`, fetch on valid changes, cancel obsolete requests with `AbortController`, and keep prior cards out of view during a new request. Never convert fetch failure or unsupported coverage into an empty successful result.
 
-- [ ] **Step 5: Verify and commit**
+- [x] **Step 5: Verify and commit**
 
 Run: `npm run test:unit -- test/react/finder.test.tsx && npm run typecheck`
 
@@ -247,34 +247,34 @@ git commit -m "feat: add room finder and planner"
 - Modify: `src/react-app/components/ResultCard.tsx`
 - Create: `test/react/location.test.tsx`
 
-- [ ] **Step 1: Write failing distance and permission tests**
+- [x] **Step 1: Write failing distance and permission tests**
 
 ```typescript
 import { describe, expect, it } from "vitest";
 import { haversineMetres } from "../../src/react-app/state/sortVenues";
 
 it("computes an approximate local distance", () => {
-  expect(Math.round(haversineMetres([1.3483, 103.6831], [1.3490, 103.6840]))).toBe(125);
+  expect(Math.round(haversineMetres([1.3483, 103.6831], [1.3490, 103.6840]))).toBe(127);
 });
 ```
 
 Also assert geolocation is not called on render, is called only after “Use my location,” denial restores remaining-gap order, and the mocked API client never receives latitude or longitude.
 
-- [ ] **Step 2: Run and verify missing-module failures**
+- [x] **Step 2: Run and verify missing-module failures**
 
 Run: `npm run test:unit -- test/react/location.test.tsx`
 
 Expected: FAIL because the location hook and sorter do not exist.
 
-- [ ] **Step 3: Implement local-only geolocation**
+- [x] **Step 3: Implement local-only geolocation**
 
 The hook stores `{ state: "idle" | "requesting" | "ready" | "denied" | "unavailable", coordinates?: [number, number] }` in component memory. Call `navigator.geolocation.getCurrentPosition` only from the button handler with a 10-second timeout and no watch. Do not write coordinates to URL, storage, logs, analytics, or fetch arguments.
 
-- [ ] **Step 4: Implement Haversine and stable sorting**
+- [x] **Step 4: Implement Haversine and stable sorting**
 
 Use Earth radius 6,371,000 metres. With coordinates, sort distance ascending, remaining gap descending, building, then title. Without coordinates, sort remaining gap descending, building, then title. Treat `remainingMinutes=null` as continuing to end of day and rank it before finite gaps. Label displayed distance “approx.”
 
-- [ ] **Step 5: Verify and commit**
+- [x] **Step 5: Verify and commit**
 
 Run: `npm run test:unit -- test/react/location.test.tsx && npm run typecheck`
 
@@ -294,27 +294,27 @@ git commit -m "feat: sort rooms by private approximate location"
 - Create: `src/react-app/pages/VenueRoute.tsx`
 - Create: `test/react/venue.test.tsx`
 
-- [ ] **Step 1: Write failing directory and detail tests**
+- [x] **Step 1: Write failing directory and detail tests**
 
 Test search by `LHN-TR+22`, pagination, building/type filters, empty directory results, default current teaching week, weeks 1 selection 1–13, Monday-to-Saturday tabs, exact occupied intervals, tap-to-disclose contributing courses, copy-code clipboard output, directions URL coordinates, safe local `from` parsing, rejection of an external `from`, and back navigation restoring finder state.
 
-- [ ] **Step 2: Run and verify missing-page failures**
+- [x] **Step 2: Run and verify missing-page failures**
 
 Run: `npm run test:unit -- test/react/venue.test.tsx`
 
 Expected: FAIL because directory and detail pages do not exist.
 
-- [ ] **Step 3: Implement the directory**
+- [x] **Step 3: Implement the directory**
 
 Use a labelled search input and URL-backed `q`, `building`, `type`, and `page` parameters. Render only mapped API venues. Keep directory wording neutral; do not infer present status until the detail status endpoint returns supported current data.
 
-- [ ] **Step 4: Implement venue detail and timetable**
+- [x] **Step 4: Implement venue detail and timetable**
 
 Render exact room metadata, an external directions URL such as `https://www.google.com/maps/search/?api=1&query=1.3483,103.6831`, and a week selector limited to 1–13. `WeeklyTimetable` provides weekday tabs for narrow containers and a six-column grid for wide containers; both expose the same blocks and course disclosure buttons. Blocks show exact times and “Class scheduled.”
 
 `VenueRoute` parses the local `from` finder URL and renders its result context together with `VenuePage`. Container CSS shows the venue as the adjacent 420px detail region at widths of 1100px or more; narrower containers show the same detail as the primary region with an explicit back link to the exact `from` URL. A direct detail URL without `from` falls back to `/rooms`. This preserves selected venue and finder state in a shareable URL without runtime device detection.
 
-- [ ] **Step 5: Verify and commit**
+- [x] **Step 5: Verify and commit**
 
 Run: `npm run test:unit -- test/react/venue.test.tsx && npm run typecheck`
 
@@ -334,25 +334,25 @@ git commit -m "feat: add room directory and weekly timetable"
 - Modify: `src/react-app/styles/layout.css`
 - Create: `test/react/accessibility.test.tsx`
 
-- [ ] **Step 1: Write failing visual-semantics tests**
+- [x] **Step 1: Write failing visual-semantics tests**
 
 Assert decorative doodles have `aria-hidden=true`, no control relies on an icon-only accessible name, status phrases remain present with styles disabled, all controls are reachable by keyboard, focus is visible, and reduced-motion media rules disable decorative transforms/transitions.
 
-- [ ] **Step 2: Run and verify failures**
+- [x] **Step 2: Run and verify failures**
 
 Run: `npm run test:unit -- test/react/accessibility.test.tsx`
 
 Expected: at least the missing doodle and reduced-motion assertions fail.
 
-- [ ] **Step 3: Implement original characters and strict colour ownership**
+- [x] **Step 3: Implement original characters and strict colour ownership**
 
 Build `DoodleCharacter` from local SVG paths or CSS shapes. Its only accepted `tone` values are `coral`, `mint`, and `gold`, mapped to the three character tokens. UI controls, panels, status, focus, and text use only ink, paper, and grey hatch tokens. Add a test that searches compiled component CSS for character colour tokens outside `.doodle-character` selectors and fails if found.
 
-- [ ] **Step 4: Add interaction and typography safeguards**
+- [x] **Step 4: Add interaction and typography safeguards**
 
 Use the approved display stack for headings and system monospace for factual metadata. Every interactive target is at least 44 by 44 CSS pixels. Avoid hover-only disclosure. Add visible `:focus-visible` outlines and `@media (prefers-reduced-motion: reduce)` rules that remove nonessential animation and rotation transitions.
 
-- [ ] **Step 5: Verify and commit**
+- [x] **Step 5: Verify and commit**
 
 Run: `npm run test:unit -- test/react/accessibility.test.tsx && npm test && npm run typecheck && npm run build`
 
@@ -370,15 +370,15 @@ git commit -m "feat: apply monochrome doodle interface"
 - Create: `e2e/room-finder.spec.ts`
 - Modify: `package.json`
 
-- [ ] **Step 1: Add Playwright projects and a failing core-flow test**
+- [x] **Step 1: Add Playwright projects and a failing core-flow test**
 
 Configure Chromium projects at 390×844, 900×900, and 1440×1000 with identical feature expectations. The test intercepts `/api/*` with deterministic fixtures, runs Now → Plan Ahead → result → venue detail → week change → back, and asserts the selected mode and filters survive at every width.
 
-- [ ] **Step 2: Add pointer and failure-state cases**
+- [x] **Step 2: Add pointer and failure-state cases**
 
 Test keyboard-only navigation, coarse-pointer emulation, location granted and denied, unsupported date, 503 dataset state, network failure, zero matches, 200% zoom, and horizontal-overflow absence. Assert medium/wide layouts do not hide controls present at narrow width.
 
-- [ ] **Step 3: Add exact package script and run red**
+- [x] **Step 3: Add exact package script and run red**
 
 Add `"test:e2e": "playwright test"` and `@playwright/test` version `1.63.0` to dev dependencies.
 
@@ -386,15 +386,24 @@ Run: `npm install && npx playwright install chromium && npm run test:e2e`
 
 Expected: FAIL only where responsive or accessibility behavior is incomplete; no source/API fixture failures.
 
-- [ ] **Step 4: Fix only observed cross-width defects and rerun**
+- [x] **Step 4: Fix only observed cross-width defects and rerun**
 
 Run: `npm run test:e2e && npm test && npm run typecheck && npm run build`
 
 Expected: all E2E and unit tests pass, typecheck exits 0, build succeeds, and no viewport has horizontal page overflow.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add package.json package-lock.json playwright.config.ts e2e src/react-app test/react
 git commit -m "test: verify device-agnostic room finder flows"
 ```
+
+## Execution record — 2026-09-11
+
+- Implemented all seven tasks on `responsive-frontend`, based on `6a49420`. The prerequisite `d1-api` branch was fast-forward merged into `main` before frontend completion.
+- Each task passed separate specification and code-quality reviews.
+- Corrected the example Haversine expectation from 125 to 127 metres: the specified coordinates and Earth radius produce approximately 126.76 metres.
+- Browser acceptance exposed and fixed compact zoom reflow, directory filter sizing, and short room-code link target width. The API routing smoke-test startup timeout was raised from 5 to 30 seconds after reproducible local runtime startup timeouts.
+- Final verification: 36 Chromium acceptance tests across 390×844, 900×900, and 1440×1000; 96 unit tests; 185 Worker tests; 47 ingestion tests; TypeScript and production build passed.
+- Browser zoom acceptance uses 200% CSS layout zoom with explicit halved layout-width and responsive-detail assertions. Screenshots and real local-dataset finder/detail views were inspected.
