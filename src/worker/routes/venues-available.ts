@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { VenueType } from "../../contracts/api";
 import type { Bindings } from "../env";
 import { ApiError } from "../errors";
+import { cacheAvailability } from "../availability-cache";
 import { listAvailableVenues } from "../repositories/venues";
 import { loadStatus, parseStrictDate } from "./status";
 
@@ -65,6 +66,7 @@ function singleton(
 const availableRoute = new Hono<{ Bindings: Bindings }>();
 
 availableRoute.get("/", async (context) => {
+  context.header("Cache-Control", "no-store");
   const dateValue = singleton(
     context.req.queries("date") ?? [],
     "INVALID_DATE",
@@ -200,27 +202,43 @@ availableRoute.get("/", async (context) => {
     });
   }
 
-  const venues = await listAvailableVenues(
-    context.env.DB,
-    meta.datasetId,
-    calendarDay.weekday,
-    calendarDay.teachingWeek,
-    startMinute,
-    startMinute + duration,
+  const teachingWeek = calendarDay.teachingWeek;
+  return cacheAvailability(
+    context.req.url,
     {
+      meta,
+      calendarDay,
+      date,
+      start,
+      duration,
       buildings,
-      venueTypes: parsedTypes.data as VenueType[],
+      venueTypes: parsedTypes.data,
+    },
+    context.executionCtx,
+    async () => {
+      const venues = await listAvailableVenues(
+        context.env.DB,
+        meta.datasetId,
+        calendarDay.weekday,
+        teachingWeek,
+        startMinute,
+        startMinute + duration,
+        {
+          buildings,
+          venueTypes: parsedTypes.data as VenueType[],
+        },
+      );
+
+      return context.json({
+        meta,
+        date,
+        start,
+        duration,
+        coverageStatus: "supported" as const,
+        venues,
+      });
     },
   );
-
-  return context.json({
-    meta,
-    date,
-    start,
-    duration,
-    coverageStatus: "supported" as const,
-    venues,
-  });
 });
 
 export default availableRoute;

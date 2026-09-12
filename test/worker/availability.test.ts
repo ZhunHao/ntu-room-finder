@@ -1,6 +1,12 @@
 import { env } from "cloudflare:workers";
-import { SELF } from "cloudflare:test";
+import {
+  SELF,
+  createExecutionContext,
+  waitOnExecutionContext,
+} from "cloudflare:test";
+import app from "../../src/worker/app";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { listAvailableVenues } from "../../src/worker/repositories/venues";
 import { resolveSingaporeNow } from "../../src/worker/routes/venues-available";
 
 const datasetIds = new Set<string>();
@@ -130,6 +136,7 @@ async function seedCorruptBlock(
 
 afterEach(async () => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   await env.DB.prepare(
     "UPDATE app_state SET value = NULL WHERE key = 'active_dataset_id'",
   ).run();
@@ -543,4 +550,261 @@ describe("GET /api/venues/available", () => {
     const body = await response.json<{ venues: Array<{ title: string }> }>();
     expect(body.venues.map((venue) => venue.title)).toEqual(["Active"]);
   });
+});
+
+// Run the repository's actual SQL against D1 and retain its read accounting.
+async function measureAvailability(datasetId: string) {
+  let sql = "";
+  const database = {
+    prepare(query: string) {
+      sql = query;
+      return env.DB.prepare(query);
+    },
+  } as D1Database;
+  const venues = await listAvailableVenues(
+    database,
+    datasetId,
+    "TUE",
+    2,
+    740,
+    770,
+    { buildings: [], venueTypes: [] },
+  );
+  const result = await env.DB.prepare(sql)
+    .bind(datasetId, "TUE", 740, 770, 2)
+    .all();
+  return { venues, rowsRead: result.meta.rows_read };
+}
+
+it("does not scan valid occupancy on other weekdays during availability searches", async () => {
+  const datasetId = "availability-read-budget";
+  await seedDataset(datasetId);
+  await seedVenue(datasetId);
+  await seedBlock(datasetId, "poi_1", "next", 800, 830);
+  const before = await measureAvailability(datasetId);
+  for (let batch = 0; batch < 6; batch++) {
+    await env.DB.batch(
+      Array.from({ length: 100 }, (_, index) =>
+        env.DB.prepare(
+          `INSERT INTO occupancy_blocks (
+        dataset_id, fingerprint, venue_id, day, start_minute, end_minute, week_mask
+      ) VALUES (?, ?, 'poi_1', 'MON', ?, ?, 8191)`,
+        ).bind(datasetId, `other-${batch}-${index}`, index, index + 30),
+      ),
+    );
+  }
+  const after = await measureAvailability(datasetId);
+  expect(after.venues).toEqual(before.venues);
+  expect(after.rowsRead - before.rowsRead).toBeLessThan(100);
+});
+
+async function cachedAvailabilityRequest(search: string) {
+  const queries: string[] = [];
+  const database = new Proxy(env.DB, {
+    get(target, property) {
+      if (property === "prepare") {
+        return (sql: string) => {
+          queries.push(sql);
+          return target.prepare(sql);
+        };
+      }
+      const value = Reflect.get(target, property, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+  const execution = createExecutionContext();
+  const response = await app.fetch(
+    new Request(`https://local.test/api/venues/available${search}`),
+    { DB: database },
+    execution,
+  );
+  await waitOnExecutionContext(execution);
+  return { response, queries };
+}
+
+const cacheSearch = "?date=2026-09-08&start=12:20";
+
+async function seedCacheDataset(id: string) {
+  await seedDataset(id);
+  await seedCalendarDay(id, "2026-09-08", "supported");
+  await seedVenue(id);
+  await seedBlock(id, "poi_1", "next", 800, 830);
+}
+
+describe("availability response cache", () => {
+  it("skips the occupancy query on repeated normalized searches but refreshes status", async () => {
+    await seedCacheDataset("availability-cache-normalized");
+    const first = await cachedAvailabilityRequest(
+      cacheSearch +
+        "&building=Unused&building=North%20Spine&type=tutorial_room&type=seminar_room",
+    );
+    const second = await cachedAvailabilityRequest(
+      cacheSearch +
+        "&duration=30&building=North%20Spine&building=Unused&building=Unused&type=seminar_room&type=tutorial_room",
+    );
+    expect(first.response.status).toBe(200);
+    expect(second.response.status).toBe(200);
+    expect(await second.response.json()).toEqual(await first.response.json());
+    expect(first.queries).toHaveLength(3);
+    expect(second.queries).toHaveLength(2);
+    expect(
+      second.queries.every((sql) => !sql.includes("occupancy_blocks")),
+    ).toBe(true);
+    expect(second.response.headers.get("X-Availability-Cache")).toBe("HIT");
+    expect(second.response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it.each([
+    "?date=2026-09-08&start=12:30",
+    "?date=2026-09-08&start=12:20&duration=40",
+    "?date=2026-09-08&start=12:20&building=Elsewhere",
+    "?date=2026-09-08&start=12:20&type=seminar_room",
+    "?date=2026-09-15&start=12:20",
+  ])("keeps different search parameters separate: %s", async (search) => {
+    const id = `availability-cache-key-${encodeURIComponent(search)}`;
+    await seedCacheDataset(id);
+    await seedCalendarDay(id, "2026-09-15", "supported");
+    await cachedAvailabilityRequest(cacheSearch);
+    const result = await cachedAvailabilityRequest(search);
+    expect(result.response.status).toBe(200);
+    expect(result.queries).toHaveLength(3);
+    expect(result.response.headers.get("X-Availability-Cache")).toBe("MISS");
+  });
+
+  it("uses the newly activated dataset immediately", async () => {
+    await seedCacheDataset("availability-cache-old");
+    await cachedAvailabilityRequest(cacheSearch);
+    await seedCacheDataset("availability-cache-new");
+    await seedBlock("availability-cache-new", "poi_1", "conflict", 730, 800);
+    const result = await cachedAvailabilityRequest(cacheSearch);
+    expect(result.queries).toHaveLength(3);
+    await expect(result.response.json()).resolves.toMatchObject({
+      meta: { datasetId: "availability-cache-new" },
+      venues: [],
+    });
+  });
+
+  it("does not hide unavailable datasets or unsupported calendar coverage behind a cached result", async () => {
+    const id = "availability-cache-status";
+    await seedCacheDataset(id);
+    await cachedAvailabilityRequest(cacheSearch);
+    await env.DB.prepare(
+      "UPDATE calendar_days SET coverage_status = 'unsupported', teaching_week = NULL WHERE dataset_id = ?",
+    )
+      .bind(id)
+      .run();
+    const unsupported = await cachedAvailabilityRequest(cacheSearch);
+    await expect(unsupported.response.json()).resolves.toMatchObject({
+      coverageStatus: "unsupported",
+      venues: [],
+    });
+    await env.DB.prepare(
+      "UPDATE app_state SET value = NULL WHERE key = 'active_dataset_id'",
+    ).run();
+    const missing = await cachedAvailabilityRequest(cacheSearch);
+    expect(missing.response.status).toBe(503);
+  });
+
+  it("resolves Now to a fresh minute before cache lookup", async () => {
+    await seedCacheDataset("availability-cache-now");
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-09-08T04:20:00Z"));
+    await cachedAvailabilityRequest("");
+    const same = await cachedAvailabilityRequest("");
+    expect(same.queries).toHaveLength(2);
+    vi.setSystemTime(new Date("2026-09-08T04:21:00Z"));
+    const next = await cachedAvailabilityRequest("");
+    expect(next.queries).toHaveLength(3);
+    await expect(next.response.json()).resolves.toMatchObject({
+      start: "12:21",
+    });
+  });
+});
+
+it.each(["open", "match", "put"])(
+  "falls back safely when cache %s fails",
+  async (operation) => {
+    await seedCacheDataset(`availability-cache-failure-${operation}`);
+    if (operation === "open") {
+      vi.spyOn(caches, "open").mockRejectedValue(
+        new Error("cache unavailable"),
+      );
+    } else {
+      const cache = await caches.open("availability-v1");
+      vi.spyOn(
+        cache,
+        operation === "match" ? "match" : "put",
+      ).mockRejectedValue(new Error("cache unavailable"));
+      vi.spyOn(caches, "open").mockResolvedValue(cache);
+    }
+    const result = await cachedAvailabilityRequest(cacheSearch);
+    expect(result.response.status).toBe(200);
+    expect(result.queries).toHaveLength(3);
+    await expect(result.response.json()).resolves.toMatchObject({
+      venues: [{ venueId: "poi_1" }],
+    });
+    vi.restoreAllMocks();
+    const retry = await cachedAvailabilityRequest(cacheSearch);
+    expect(retry.response.status).toBe(200);
+    expect(retry.queries).toHaveLength(3);
+  },
+);
+
+it("caches successful empty results but never query errors", async () => {
+  const id = "availability-cache-errors";
+  await seedCacheDataset(id);
+  await env.DB.prepare(
+    "UPDATE venues SET venue_type = 'broken' WHERE dataset_id = ?",
+  )
+    .bind(id)
+    .run();
+  const failed = await cachedAvailabilityRequest(cacheSearch);
+  expect(failed.response.status).toBe(500);
+  expect(failed.response.headers.get("Cache-Control")).toBe("no-store");
+  await env.DB.prepare(
+    "UPDATE venues SET venue_type = 'tutorial_room' WHERE dataset_id = ?",
+  )
+    .bind(id)
+    .run();
+  await seedBlock(id, "poi_1", "conflict", 730, 800);
+  const first = await cachedAvailabilityRequest(cacheSearch);
+  expect(first.response.status).toBe(200);
+  expect(first.queries).toHaveLength(3);
+  const second = await cachedAvailabilityRequest(cacheSearch);
+  expect(second.queries).toHaveLength(2);
+  await expect(second.response.json()).resolves.toMatchObject({ venues: [] });
+});
+
+it("misses when calendar teaching week changes within a dataset", async () => {
+  const id = "availability-cache-week-change";
+  await seedCacheDataset(id);
+  await cachedAvailabilityRequest(cacheSearch);
+  await seedBlock(id, "poi_1", "week-three-conflict", 730, 800, 4);
+  await env.DB.prepare(
+    "UPDATE calendar_days SET teaching_week = 3 WHERE dataset_id = ?",
+  )
+    .bind(id)
+    .run();
+  const next = await cachedAvailabilityRequest(cacheSearch);
+  expect(next.queries).toHaveLength(3);
+  await expect(next.response.json()).resolves.toMatchObject({ venues: [] });
+});
+
+it("stores results for five minutes and recomputes after cache eviction", async () => {
+  await seedCacheDataset("availability-cache-retention");
+  const cache = await caches.open("availability-v1");
+  const put = vi.spyOn(cache, "put");
+  vi.spyOn(caches, "open").mockResolvedValue(cache);
+  const first = await cachedAvailabilityRequest(cacheSearch);
+  expect(first.response.status).toBe(200);
+  expect(put).toHaveBeenCalledTimes(1);
+  const key = put.mock.calls[0]![0];
+  const stored = await cache.match(key);
+  expect(stored?.headers.get("Cache-Control")).toBe("public, max-age=300");
+  expect(first.response.headers.get("Cache-Control")).toBe("no-store");
+  await cache.delete(key);
+  const next = await cachedAvailabilityRequest(cacheSearch);
+  expect(next.response.status).toBe(200);
+  expect(next.queries).toHaveLength(3);
+  expect(await next.response.json()).toEqual(await first.response.json());
 });
