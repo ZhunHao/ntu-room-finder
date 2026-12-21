@@ -1,4 +1,5 @@
 import type { AvailableVenue } from "../../contracts/api";
+import { compareAvailableVenues } from "../../contracts/venue-order";
 
 const EARTH_RADIUS_METRES = 6_371_000;
 
@@ -17,20 +18,6 @@ export function haversineMetres(
   return EARTH_RADIUS_METRES * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function compareText(left: string | null, right: string | null): number {
-  if (left === right) return 0;
-  if (left === null) return 1;
-  if (right === null) return -1;
-  return left < right ? -1 : 1;
-}
-
-function compareGap(left: number | null, right: number | null): number {
-  if (left === right) return 0;
-  if (left === null) return -1;
-  if (right === null) return 1;
-  return right - left;
-}
-
 export function sortVenues(
   venues: readonly AvailableVenue[],
   coordinates?: [number, number],
@@ -42,11 +29,6 @@ export function sortVenues(
         haversineMetres(coordinates, [right.lat, right.lng]);
       if (byDistance !== 0) return byDistance;
     }
-    return (
-      compareGap(left.remainingMinutes, right.remainingMinutes) ||
-      compareText(left.buildingName, right.buildingName) ||
-      compareText(left.title, right.title) ||
-      compareText(left.venueId, right.venueId)
-    );
+    return compareAvailableVenues(left, right);
   });
 }

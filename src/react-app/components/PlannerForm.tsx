@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { isCalendarDate } from "../../contracts/dates";
 import type { FinderQuery } from "../state/finderQuery";
 
 export function validFinderQuery(query: FinderQuery) {
@@ -11,14 +12,8 @@ export function validFinderQuery(query: FinderQuery) {
     return false;
   if (query.mode === "now") return true;
   if (
-    !/^\d{4}-\d{2}-\d{2}$/.test(query.date) ||
+    !isCalendarDate(query.date) ||
     !/^([01]\d|2[0-3]):[0-5]0$/.test(query.start)
-  )
-    return false;
-  const date = new Date(query.date + "T00:00:00Z");
-  if (
-    !Number.isFinite(date.getTime()) ||
-    date.toISOString().slice(0, 10) !== query.date
   )
     return false;
   const [hour, minute] = query.start.split(":").map(Number);

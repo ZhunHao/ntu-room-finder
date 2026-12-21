@@ -1,252 +1,164 @@
-// Usage: node scripts/benchmark-availability.mjs [bundle-directory] [--aliases]
-// Requires Node.js 22.18+ for native TypeScript loading.
-// Uses an ephemeral local D1 database; never connects to production.
-import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { Miniflare } from "miniflare";
-import { listAvailableVenues } from "../src/worker/repositories/venues.ts";
+// Usage: node scripts/benchmark-availability.mjs [bundle-directory] [--d1-latency=MS]
+// Runs the real Worker against an ephemeral local D1 database and Cache API in
+// Miniflare (never production) and reports latency, D1 round trips and rows read.
+// --d1-latency adds a simulated network delay to every D1 round trip.
+import { build } from "esbuild";
+import { openPublishedDataset, root } from "./local-dataset.mjs";
 
-const compareAliases = process.argv.includes("--aliases");
-const bundle = resolve(
-  process.argv.slice(2).find((arg) => arg !== "--aliases") ??
-    "artifacts/current-confirmed",
+const args = process.argv.slice(2);
+const latency = Number(
+  args.find((arg) => arg.startsWith("--d1-latency="))?.split("=")[1] ?? 0,
 );
-const runtime = new Miniflare({
-  workers: [
-    {
-      config: {
-        name: "availability-benchmark",
-        type: "worker",
-        compatibilityDate: "2026-09-08",
-        manifest: {
-          mainModule: "index.js",
-          modules: {
-            "index.js": {
-              type: "esm",
-              contents:
-                "export default { fetch() { return new Response('benchmark'); } };",
-            },
-          },
-        },
-        env: { DB: { type: "d1", id: "availability-benchmark" } },
+const bundle =
+  args.find((arg) => !arg.startsWith("--")) ?? "artifacts/current-confirmed";
+
+// Count every D1 round trip and its rows_read, then report them in a header.
+const entry = `
+import app from "./src/worker/index.ts";
+const pause = () => __D1_LATENCY__ > 0 ? new Promise((done) => setTimeout(done, __D1_LATENCY__)) : undefined;
+export default {
+  async fetch(request, env, ctx) {
+    const stats = { roundTrips: 0, statements: 0, rowsRead: 0 };
+    const record = async (count, run) => {
+      stats.roundTrips += 1;
+      stats.statements += count;
+      await pause();
+      const results = await run();
+      for (const result of [results].flat()) stats.rowsRead += result.meta.rows_read;
+      return results;
+    };
+    const wrap = (statement) => ({
+      inner: statement,
+      bind: (...values) => wrap(statement.bind(...values)),
+      all: () => record(1, () => statement.all()),
+      run: () => record(1, () => statement.run()),
+      async first() {
+        const result = await record(1, () => statement.all());
+        return result.results[0] ?? null;
       },
-    },
-  ],
+    });
+    const DB = {
+      prepare: (sql) => wrap(env.DB.prepare(sql)),
+      batch: (statements) =>
+        record(statements.length, () => env.DB.batch(statements.map((s) => s.inner))),
+    };
+    const response = await app.fetch(request, { ...env, DB }, ctx);
+    const headers = new Headers(response.headers);
+    headers.set("X-Bench", JSON.stringify(stats));
+    return new Response(response.body, { status: response.status, headers });
+  },
+};`;
+const { outputFiles } = await build({
+  stdin: { contents: entry, resolveDir: root, loader: "js" },
+  bundle: true,
+  write: false,
+  format: "esm",
+  platform: "neutral",
+  conditions: ["workerd", "worker", "browser"],
+  define: { __D1_LATENCY__: String(latency) },
+  logLevel: "silent",
 });
 
+const { runtime, db, manifest } = await openPublishedDataset(
+  bundle,
+  outputFiles[0].text,
+);
 try {
-  const db = await runtime.getD1Database("DB");
-  async function executeFile(path) {
-    const sql = await readFile(new URL(path, import.meta.url), "utf8");
-    for (const statement of sql.split(";").filter((part) => part.trim())) {
-      await db.prepare(statement).run();
-    }
-  }
-  await executeFile("../migrations/0001_initial.sql");
-  await db
+  // A busy weekday in a mid-semester teaching week, as students would search it.
+  const day = await db
     .prepare(
-      `INSERT INTO dataset_versions
-    (dataset_id, acadsem, state, source_timestamp, content_sha256, manifest_json, created_at)
-    VALUES ('benchmark', '2026;1', 'active', '2026-09-08', 'benchmark', '{}', '2026-09-08')`,
+      "SELECT date, weekday, teaching_week FROM calendar_days WHERE teaching_week = 7 AND weekday = 'TUE'",
     )
-    .run();
-
-  const counts = {};
-  for (const table of ["venues", "venue_aliases", "occupancy_blocks"]) {
-    const rows = (await readFile(resolve(bundle, `${table}.jsonl`), "utf8"))
-      .trim()
-      .split("\n")
-      .map((line) => ({ ...JSON.parse(line), dataset_id: "benchmark" }));
-    const { results: schema } = await db
-      .prepare(`PRAGMA table_info(${table})`)
-      .all();
-    const columns = schema.map((column) => column.name);
-    for (let start = 0; start < rows.length; start += 100) {
-      await db.batch(
-        rows
-          .slice(start, start + 100)
-          .map((row) =>
-            db
-              .prepare(
-                `INSERT INTO ${table} (${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")})`,
-              )
-              .bind(...columns.map((column) => row[column] ?? null)),
-          ),
-      );
-    }
-    counts[table] = rows.length;
-  }
-
-  async function benchmark(label, transform = (sql) => sql) {
-    let rowsRead = 0;
-    const results = [];
-    let invalidLookup;
-    const measuredDb = {
-      prepare(sql) {
-        sql = transform(sql);
-        return {
-          bind(...values) {
-            return {
-              async all() {
-                if (invalidLookup === undefined) {
-                  const plan = await db
-                    .prepare(`EXPLAIN QUERY PLAN ${sql}`)
-                    .bind(...values)
-                    .all();
-                  invalidLookup = plan.results
-                    .map((row) => row.detail)
-                    .filter((detail) => detail.includes("invalid"));
-                }
-                const result = await db
-                  .prepare(sql)
-                  .bind(...values)
-                  .all();
-                rowsRead += result.meta.rows_read;
-                result.results = result.results.flatMap((row) =>
-                  row.timetable_codes === undefined
-                    ? [row]
-                    : JSON.parse(row.timetable_codes).map((code) => ({
-                        ...row,
-                        timetable_code: code,
-                      })),
-                );
-                return result;
-              },
-            };
-          },
-        };
-      },
-    };
-    for (const day of ["MON", "TUE", "WED", "THU", "FRI", "SAT"]) {
-      for (const week of [1, 2, 7, 13]) {
-        for (const start of [540, 740, 1020]) {
-          results.push(
-            await listAvailableVenues(
-              measuredDb,
-              "benchmark",
-              day,
-              week,
-              start,
-              start + 30,
-              { buildings: [], venueTypes: [] },
-            ),
-          );
-        }
+    .first();
+  const { building } = await db
+    .prepare(
+      `SELECT building_name AS building FROM venues
+      WHERE building_name IS NOT NULL
+      GROUP BY building_name ORDER BY COUNT(*) DESC LIMIT 1`,
+    )
+    .first();
+  const searches = [];
+  for (let start = 8 * 60; start <= 20 * 60; start += 10) {
+    const time = `${String(Math.floor(start / 60)).padStart(2, "0")}:${String(start % 60).padStart(2, "0")}`;
+    for (const duration of [30, 60, 120]) {
+      for (const filter of [
+        "",
+        `&building=${encodeURIComponent(building)}`,
+        "&type=tutorial_room",
+      ]) {
+        searches.push(
+          `/api/venues/available?date=${day.date}&start=${time}&duration=${duration}${filter}`,
+        );
       }
     }
+  }
+
+  async function request(path) {
+    const began = performance.now();
+    const response = await runtime.dispatchFetch(`http://bench.local${path}`);
+    const body = await response.text();
+    const elapsed = performance.now() - began;
+    if (response.status !== 200) throw new Error(`${path}: ${body}`);
+    return {
+      elapsed,
+      body,
+      cache: response.headers.get("X-Availability-Cache") ?? "none",
+      ...JSON.parse(response.headers.get("X-Bench")),
+    };
+  }
+
+  async function pass(label, paths) {
+    const results = [];
+    for (const path of paths) results.push(await request(path));
+    const times = results.map((result) => result.elapsed).sort((a, b) => a - b);
+    const sum = (key) =>
+      results.reduce((total, result) => total + result[key], 0);
+    const cache = {};
+    for (const result of results)
+      cache[result.cache] = (cache[result.cache] ?? 0) + 1;
     console.log(
       JSON.stringify({
-        label,
-        invalidLookup,
-        queries: results.length,
-        rowsRead,
-        averageRowsRead: Math.round(rowsRead / results.length),
+        pass: label,
+        requests: results.length,
+        totalMs: Math.round(sum("elapsed")),
+        p50Ms: Number(times[Math.floor(times.length / 2)].toFixed(2)),
+        p95Ms: Number(times[Math.floor(times.length * 0.95)].toFixed(2)),
+        d1RoundTripsPerRequest: Number(
+          (sum("roundTrips") / results.length).toFixed(3),
+        ),
+        rowsReadPerRequest: Math.round(sum("rowsRead") / results.length),
+        rowsReadTotal: sum("rowsRead"),
+        cache,
       }),
     );
     return results;
   }
 
-  console.log(JSON.stringify({ bundle, counts }));
-  const baseline = await benchmark("original indexes");
-  await executeFile("../migrations/0002_availability_indexes.sql");
-  assert.deepEqual(await benchmark("partial invalid index"), baseline);
-  if (compareAliases) {
-    function oncePerVenue(sql) {
-      sql = sql.replace(
-        "AS (VALUES (?, ?, ?, ?, ?))",
-        "AS (VALUES (?, ?, ?, ?, ?)), available AS MATERIALIZED (",
-      );
-      sql = sql.replace(
-        "        venue_aliases.timetable_code,",
-        "        venues.dataset_id,",
-      );
-      sql = sql.replace(
-        `      JOIN venue_aliases
-        ON venue_aliases.dataset_id = request.dataset_id
-      JOIN venues
-        ON venues.dataset_id = venue_aliases.dataset_id
-       AND venues.venue_id = venue_aliases.venue_id`,
-        `      JOIN (SELECT DISTINCT dataset_id, venue_id FROM venue_aliases
-        WHERE dataset_id = (SELECT dataset_id FROM request)) AS mapped
-        ON mapped.dataset_id = request.dataset_id
-      JOIN venues ON venues.dataset_id = mapped.dataset_id AND venues.venue_id = mapped.venue_id`,
-      );
-      sql = sql.replace(
-        "WHERE venue_aliases.dataset_id = request.dataset_id",
-        "WHERE venues.dataset_id = request.dataset_id",
-      );
-      sql = sql.replace(
-        "ORDER BY venues.venue_id, venue_aliases.timetable_code",
-        `)
-      SELECT available.*, venue_aliases.timetable_code FROM available
-      JOIN venue_aliases ON venue_aliases.dataset_id = available.dataset_id
-        AND venue_aliases.venue_id = available.venue_id
-      ORDER BY available.venue_id, venue_aliases.timetable_code`,
-      );
-      return sql;
-    }
-    assert.deepEqual(
-      await benchmark(
-        "materialized availability per mapped venue",
-        oncePerVenue,
-      ),
-      baseline,
-    );
-    function groupedAliases(sql) {
-      return sql
-        .replace(
-          "venue_aliases.timetable_code,",
-          "venue_aliases.timetable_codes,",
-        )
-        .replace(
-          "JOIN venue_aliases\n",
-          `JOIN (
-        SELECT dataset_id, venue_id, json_group_array(timetable_code ORDER BY timetable_code) AS timetable_codes
-        FROM venue_aliases WHERE dataset_id = (SELECT dataset_id FROM request)
-        GROUP BY dataset_id, venue_id
-      ) AS venue_aliases\n`,
-        )
-        .replace(
-          "ORDER BY venues.venue_id, venue_aliases.timetable_code",
-          "ORDER BY venues.venue_id",
-        );
-    }
-    assert.deepEqual(
-      await benchmark("grouped aliases per venue", groupedAliases),
-      baseline,
-    );
-    function groupedHaving(sql) {
-      return sql
-        .replace(
-          "venue_aliases.timetable_code,",
-          "json_group_array(venue_aliases.timetable_code ORDER BY venue_aliases.timetable_code) AS timetable_codes,",
-        )
-        .replace(
-          "AND NOT EXISTS",
-          "GROUP BY venues.dataset_id, venues.venue_id HAVING NOT EXISTS",
-        )
-        .replace(
-          "ORDER BY venues.venue_id, venue_aliases.timetable_code",
-          "ORDER BY venues.venue_id",
-        );
-    }
-    assert.deepEqual(
-      await benchmark("grouped aliases with per-venue HAVING", groupedHaving),
-      baseline,
-    );
-  } else {
-    // Deliberately compare the rejected covering-index experiment too.
-    await db.prepare("DROP INDEX idx_occupancy_lookup").run();
-    await db
-      .prepare(
-        `CREATE INDEX idx_occupancy_lookup ON occupancy_blocks
-    (dataset_id, venue_id, day, start_minute, end_minute, week_mask)`,
-      )
-      .run();
-    assert.deepEqual(await benchmark("partial + covering index"), baseline);
+  console.log(
+    JSON.stringify({
+      datasetId: manifest.dataset_id,
+      date: day.date,
+      weekday: day.weekday,
+      teachingWeek: day.teaching_week,
+      simulatedD1LatencyMs: latency,
+      counts: manifest.counts,
+    }),
+  );
+  await pass("warmup", ["/api/health", `/api/status?date=${day.date}`]);
+  await pass("health (no D1)", Array(200).fill("/api/health"));
+  await pass("status", Array(200).fill(`/api/status?date=${day.date}`));
+  const cold = await pass("distinct searches, cold cache", searches);
+  const warm = await pass("same searches, warm cache", searches);
+  if (cold.some((result, index) => result.body !== warm[index].body)) {
+    throw new Error("cached responses differ from computed responses");
   }
-  console.log("All query results match the baseline.");
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(cold.map((result) => result.body).join("\n")),
+  );
+  console.log(
+    JSON.stringify({ responseDigest: Buffer.from(digest).toString("hex") }),
+  );
 } finally {
   await runtime.dispose();
 }

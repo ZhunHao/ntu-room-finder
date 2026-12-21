@@ -195,6 +195,7 @@ describe("GET /api/status", () => {
 
   it.each([
     ["2026-02-30", "INVALID_DATE"],
+    ["0050-02-29", "INVALID_DATE"],
     ["09-08-2026", "INVALID_DATE"],
     ["2026-09-08&date=2026-09-09", "INVALID_DATE"],
   ])("rejects invalid or duplicate date %s", async (query, code) => {
@@ -205,6 +206,22 @@ describe("GET /api/status", () => {
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toMatchObject({ error: { code } });
   });
+
+  it.each(["0050-01-01", "0000-02-29"])(
+    "reads the year of %s literally, as the browser does",
+    async (date) => {
+      await seedActiveDataset(`status-literal-year-${date}`);
+
+      const response = await SELF.fetch(
+        `http://local.test/api/status?date=${date}`,
+      );
+
+      expect(response.status).toBe(503);
+      await expect(response.json()).resolves.toMatchObject({
+        error: { code: "DATASET_UNAVAILABLE" },
+      });
+    },
+  );
 
   it("fails closed when the requested date is outside the active semester", async () => {
     await seedActiveDataset("status-wrong-semester");

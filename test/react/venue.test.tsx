@@ -170,6 +170,9 @@ it("shows neutral empty directory and retryable error", async () => {
   ).toBeTruthy();
 });
 it("defaults to current week, reveals exact contributing classes and copies sorted codes", async () => {
+  // A Friday in Singapore: the mocked schedule has no Friday, so no current status.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-09-11T02:00:00Z"));
   const writeText = vi.fn().mockResolvedValue(undefined);
   Object.defineProperty(navigator, "clipboard", {
     configurable: true,
@@ -210,6 +213,7 @@ it("defaults to current week, reveals exact contributing classes and copies sort
   );
   expect(screen.getByTestId("url").textContent).toContain("week=3");
   expect(screen.getByText(/Current room status unavailable/)).toBeTruthy();
+  vi.useRealTimers();
 });
 it("keeps unsupported dates and status failures out of calendar grids", async () => {
   vi.mocked(api.getStatus).mockResolvedValue({
