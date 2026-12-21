@@ -1,9 +1,11 @@
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
-import { getCalendarDay } from "../../src/worker/repositories/calendar";
-import { getActiveDataset } from "../../src/worker/repositories/datasets";
-import { listVenues } from "../../src/worker/repositories/venues";
+import { parseCalendarDay } from "../../src/worker/repositories/calendar";
+import {
+  getActiveDataset,
+  getActiveDatasetWithCalendarRow,
+} from "../../src/worker/repositories/datasets";
 import { ApiError } from "../../src/worker/errors";
 
 const fixtureDatasetIds = new Set<string>();
@@ -58,48 +60,6 @@ async function insertCalendarDay(
     ) VALUES (?, ?, ?, 5, 'teaching', 'supported')`,
   )
     .bind(datasetId, date, weekday)
-    .run();
-}
-
-async function insertVenue(
-  datasetId: string,
-  title: string,
-  timetableCode: string | null,
-): Promise<void> {
-  await env.DB.prepare(
-    `INSERT INTO venues (
-      dataset_id,
-      venue_id,
-      title,
-      identifier,
-      building_name,
-      floor_name,
-      lat,
-      lng,
-      venue_type,
-      source_type_names,
-      review_status
-    ) VALUES (?, 'shared-room', ?, NULL, NULL, NULL, 1.3483, 103.6831,
-      'tutorial_room', '[]', 'reviewed')`,
-  )
-    .bind(datasetId, title)
-    .run();
-
-  if (timetableCode !== null) {
-    await insertVenueAlias(datasetId, timetableCode);
-  }
-}
-
-async function insertVenueAlias(
-  datasetId: string,
-  timetableCode: string,
-): Promise<void> {
-  await env.DB.prepare(
-    `INSERT INTO venue_aliases (
-        dataset_id, timetable_code, venue_id, match_method, confirmation_note
-      ) VALUES (?, ?, 'shared-room', 'exact', 'repository fixture')`,
-  )
-    .bind(datasetId, timetableCode)
     .run();
 }
 
@@ -186,62 +146,16 @@ describe("dataset-scoped content repositories", () => {
     await insertCalendarDay(candidateId, date, "MON");
     await insertDataset(activeId, "active", "2026-09-08T10:00:00Z");
     await insertCalendarDay(activeId, date, "WED");
+    await pointAt(activeId);
 
-    await expect(getCalendarDay(env.DB, activeId, date)).resolves.toEqual({
+    const { calendarRow } = await getActiveDatasetWithCalendarRow(env.DB, date);
+    expect(parseCalendarDay(calendarRow)).toEqual({
       date,
       weekday: "WED",
       teachingWeek: 5,
       periodType: "teaching",
       coverageStatus: "supported",
     });
-  });
-
-  it("lists only venues and aliases from the selected dataset when IDs collide", async () => {
-    const activeId = "repository-venues-active";
-    const candidateId = "repository-venues-candidate";
-    await insertDataset(activeId, "active", "2026-09-08T10:00:00Z");
-    await insertDataset(candidateId, "candidate", "2026-09-09T10:00:00Z");
-    await insertVenue(activeId, "Active Tutorial Room", "TR+ACTIVE");
-    await insertVenue(candidateId, "Candidate Tutorial Room", "TR+CANDIDATE");
-
-    await expect(listVenues(env.DB, activeId)).resolves.toEqual([
-      {
-        venueId: "shared-room",
-        timetableCodes: ["TR+ACTIVE"],
-        title: "Active Tutorial Room",
-        buildingName: null,
-        floorName: null,
-        lat: 1.3483,
-        lng: 103.6831,
-        venueType: "tutorial_room",
-      },
-    ]);
-  });
-
-  it("omits active catalog venues without a timetable alias", async () => {
-    const activeId = "repository-unaliased-active";
-    await insertDataset(activeId, "active", "2026-09-08T10:00:00Z");
-    await insertVenue(activeId, "Unmapped Tutorial Room", null);
-
-    await expect(listVenues(env.DB, activeId)).resolves.toEqual([]);
-  });
-
-  it("returns one venue with sorted unique aliases", async () => {
-    const activeId = "repository-alias-order-active";
-    await insertDataset(activeId, "active", "2026-09-08T10:00:00Z");
-    await insertVenue(activeId, "Mapped Tutorial Room", "TR+MIDDLE");
-    await insertVenueAlias(activeId, "TR+ZULU");
-    await insertVenueAlias(activeId, "TR+ALPHA");
-
-    const venues = await listVenues(env.DB, activeId);
-
-    expect(venues).toHaveLength(1);
-    expect(venues[0]?.timetableCodes).toEqual([
-      "TR+ALPHA",
-      "TR+MIDDLE",
-      "TR+ZULU",
-    ]);
-    expect(new Set(venues[0]?.timetableCodes).size).toBe(3);
   });
 
   it("rejects malformed calendar numeric data", async () => {
@@ -257,25 +171,9 @@ describe("dataset-scoped content repositories", () => {
       .bind(activeId, date)
       .run();
 
-    await expect(getCalendarDay(env.DB, activeId, date)).rejects.toBeInstanceOf(
-      z.ZodError,
-    );
-  });
+    await pointAt(activeId);
 
-  it("rejects venue types outside the public contract", async () => {
-    const activeId = "repository-malformed-venue";
-    await insertDataset(activeId, "active", "2026-09-08T10:00:00Z");
-    await insertVenue(activeId, "Malformed Tutorial Room", "TR+MALFORMED");
-    await env.DB.prepare(
-      `UPDATE venues
-       SET venue_type = 'room'
-       WHERE dataset_id = ? AND venue_id = 'shared-room'`,
-    )
-      .bind(activeId)
-      .run();
-
-    await expect(listVenues(env.DB, activeId)).rejects.toBeInstanceOf(
-      z.ZodError,
-    );
+    const { calendarRow } = await getActiveDatasetWithCalendarRow(env.DB, date);
+    expect(() => parseCalendarDay(calendarRow)).toThrow(z.ZodError);
   });
 });

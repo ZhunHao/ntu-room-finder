@@ -17,25 +17,7 @@ const calendarDayRowSchema = z.object({
   coverage_status: z.enum(["supported", "unsupported"]),
 });
 
-export async function getCalendarDay(
-  db: D1Database,
-  datasetId: string,
-  date: string,
-): Promise<CalendarDay | null> {
-  const rawRow = await db
-    .prepare(
-      `SELECT date, weekday, teaching_week, period_type, coverage_status
-       FROM calendar_days
-       WHERE dataset_id = ?
-         AND date = ?`,
-    )
-    .bind(datasetId, date)
-    .first();
-
-  if (rawRow === null) {
-    return null;
-  }
-
+export function parseCalendarDay(rawRow: unknown): CalendarDay {
   const row = calendarDayRowSchema.parse(rawRow);
 
   return {

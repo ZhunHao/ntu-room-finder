@@ -1,15 +1,7 @@
-import type { ApiMeta, VenueType } from "../contracts/api";
-import type { CalendarDay } from "./repositories/calendar";
+import type { ApiMeta } from "../contracts/api";
+import type { AvailabilitySchedule } from "./repositories/venues";
 
-type AvailabilityCacheKey = {
-  meta: ApiMeta;
-  calendarDay: CalendarDay;
-  date: string;
-  start: string;
-  duration: number;
-  buildings: string[];
-  venueTypes: VenueType[];
-};
+export type AvailabilityCacheStatus = "HIT" | "MISS" | "BYPASS";
 
 function cacheFailure(operation: string) {
   console.warn(
@@ -17,52 +9,47 @@ function cacheFailure(operation: string) {
   );
 }
 
-function clientResponse(response: Response, status: "HIT" | "MISS" | "BYPASS") {
-  const result = new Response(response.body, response);
-  // Browsers must resolve Now and check the active dataset on every request.
-  result.headers.set("Cache-Control", "no-store");
-  result.headers.set("X-Availability-Cache", status);
-  return result;
-}
-
-/** Cache only successful results after the route has freshly validated status. */
-export async function cacheAvailability(
+/**
+ * Caches the occupancy of one dataset, weekday and teaching week for five
+ * minutes. The route must already have freshly validated status, and only
+ * schedules that no search can fail on are stored.
+ */
+export async function cacheAvailabilitySchedule(
   requestUrl: string,
-  query: AvailabilityCacheKey,
+  key: { meta: ApiMeta; weekday: string; teachingWeek: number },
   execution: Pick<ExecutionContext, "waitUntil">,
-  load: () => Promise<Response>,
-): Promise<Response> {
+  load: () => Promise<AvailabilitySchedule>,
+): Promise<{ schedule: AvailabilitySchedule; cache: AvailabilityCacheStatus }> {
   let cache: Cache | undefined;
-  let key: Request | undefined;
+  let request: Request | undefined;
   try {
-    const canonical = JSON.stringify({
-      ...query,
-      buildings: [...new Set(query.buildings)].sort(),
-      venueTypes: [...new Set(query.venueTypes)].sort(),
-    });
     const digest = await crypto.subtle.digest(
       "SHA-256",
-      new TextEncoder().encode(canonical),
+      new TextEncoder().encode(JSON.stringify(key)),
     );
     const hash = Array.from(new Uint8Array(digest), (byte) =>
       byte.toString(16).padStart(2, "0"),
     ).join("");
-    key = new Request(new URL(`/__availability-cache/v1/${hash}`, requestUrl));
+    request = new Request(
+      new URL(`/__availability-cache/v2/${hash}`, requestUrl),
+    );
     // A dedicated, versioned namespace cannot collide with cached static assets.
     cache = await caches.open("availability-v1");
-    const cached = await cache.match(key);
-    if (cached?.status === 200) return clientResponse(cached, "HIT");
+    const cached = await cache.match(request);
+    if (cached?.status === 200) {
+      return { schedule: await cached.json(), cache: "HIT" };
+    }
   } catch {
     cacheFailure("read");
     cache = undefined;
   }
 
-  const response = await load();
-  if (cache && key && response.status === 200) {
+  const schedule = await load();
+  if (cache && request && schedule.valid) {
     const destination = cache;
-    const request = key;
-    const stored = response.clone();
-    stored.headers.set("Cache-Control", "public, max-age=300");
+    const stored = Response.json(schedule, {
+      headers: { "Cache-Control": "public, max-age=300" },
+    });
     execution.waitUntil(
       (async () => {
         try {
@@ -73,5 +60,5 @@ export async function cacheAvailability(
       })(),
     );
   }
-  return clientResponse(response, cache ? "MISS" : "BYPASS");
+  return { schedule, cache: cache ? "MISS" : "BYPASS" };
 }

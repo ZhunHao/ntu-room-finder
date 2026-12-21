@@ -270,6 +270,27 @@ describe("GET /api/buildings", () => {
     });
   });
 
+  it("does not list a building whose name is blank", async () => {
+    const datasetId = "buildings-blank";
+    await seedDataset(datasetId);
+    await seedVenue(datasetId, {
+      venueId: "named",
+      title: "Named",
+      timetableCode: "NAMED",
+    });
+    await seedVenue(datasetId, {
+      venueId: "blank",
+      title: "Blank",
+      timetableCode: "BLANK",
+      buildingName: "",
+    });
+
+    const response = await SELF.fetch("http://local.test/api/buildings");
+
+    const body = await response.json<{ buildings: unknown[] }>();
+    expect(body.buildings).toEqual([{ name: "North Spine", venueCount: 1 }]);
+  });
+
   it("returns the standard 503 envelope when no active dataset exists", async () => {
     const response = await SELF.fetch("http://local.test/api/buildings");
 
@@ -439,6 +460,25 @@ describe("GET /api/venues", () => {
     });
   });
 
+  it("reports a blank building or floor name as unknown", async () => {
+    const datasetId = "directory-blank-names";
+    await seedDataset(datasetId);
+    await seedVenue(datasetId, {
+      venueId: "blank",
+      title: "Blank",
+      timetableCode: "BLANK",
+      buildingName: "",
+      floorName: "",
+    });
+
+    const response = await SELF.fetch("http://local.test/api/venues");
+
+    const body = await response.json<{ venues: unknown[] }>();
+    expect(body.venues).toMatchObject([
+      { venueId: "blank", buildingName: null, floorName: null },
+    ]);
+  });
+
   it("returns an empty directory for an unknown exact building", async () => {
     const datasetId = "directory-unknown-building";
     await seedDataset(datasetId);
@@ -483,6 +523,25 @@ describe("GET /api/venues", () => {
 });
 
 describe("GET /api/venues/:id", () => {
+  it("reports a blank building or floor name as unknown", async () => {
+    const datasetId = "detail-blank-names";
+    await seedDataset(datasetId);
+    await seedVenue(datasetId, {
+      venueId: "blank",
+      title: "Blank",
+      timetableCode: "BLANK",
+      buildingName: "",
+      floorName: "",
+    });
+
+    const response = await SELF.fetch(
+      "http://local.test/api/venues/blank?week=5",
+    );
+
+    const body = await response.json<{ venue: unknown }>();
+    expect(body.venue).toMatchObject({ buildingName: null, floorName: null });
+  });
+
   it("returns an ordered six-day week with exact blocks and linked course references", async () => {
     const activeId = "detail-active";
     const candidateId = "detail-candidate";

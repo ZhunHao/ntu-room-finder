@@ -489,24 +489,20 @@ function renderInsertChunks(
   return chunks;
 }
 
-function buildValidationSql(datasetId, hash, counts) {
-  const id = sqlString(datasetId);
-  const sha = sqlString(hash);
-  return `-- Read-only publication gate. A single result row is parsed by publish-dataset.mjs.\nSELECT\n  (SELECT COUNT(*) FROM dataset_versions WHERE dataset_id = ${id}) AS dataset_row_count,\n  (SELECT COUNT(*) FROM dataset_versions\n    WHERE dataset_id = ${id} AND state = 'candidate'\n      AND content_sha256 = ${sha}) AS candidate_match_count,\n  ${counts.calendar_days} AS expected_calendar_days,\n  (SELECT COUNT(*) FROM calendar_days WHERE dataset_id = ${id}) AS calendar_days_count,\n  ${counts.venues} AS expected_venues,\n  (SELECT COUNT(*) FROM venues WHERE dataset_id = ${id}) AS venues_count,\n  ${counts.venue_aliases} AS expected_venue_aliases,\n  (SELECT COUNT(*) FROM venue_aliases WHERE dataset_id = ${id}) AS venue_aliases_count,\n  ${counts.class_meetings} AS expected_class_meetings,\n  (SELECT COUNT(*) FROM class_meetings WHERE dataset_id = ${id}) AS class_meetings_count,\n  ${counts.occupancy_blocks} AS expected_occupancy_blocks,\n  (SELECT COUNT(*) FROM occupancy_blocks WHERE dataset_id = ${id}) AS occupancy_blocks_count,\n  ${counts.occupancy_sources} AS expected_occupancy_sources,\n  (SELECT COUNT(*) FROM occupancy_sources WHERE dataset_id = ${id}) AS occupancy_sources_count,\n  (SELECT COUNT(*) FROM pragma_foreign_key_check) AS foreign_key_violations,\n  (SELECT COUNT(*) FROM calendar_days\n    WHERE dataset_id = ${id} AND (\n      weekday NOT IN ('MON','TUE','WED','THU','FRI','SAT','SUN')\n      OR weekday <> CASE strftime('%w', date)\n        WHEN '0' THEN 'SUN' WHEN '1' THEN 'MON' WHEN '2' THEN 'TUE'\n        WHEN '3' THEN 'WED' WHEN '4' THEN 'THU' WHEN '5' THEN 'FRI'\n        WHEN '6' THEN 'SAT' ELSE '' END\n      OR coverage_status NOT IN ('supported','unsupported')\n      OR (coverage_status = 'supported' AND\n        (typeof(teaching_week) <> 'integer' OR teaching_week NOT BETWEEN 1 AND 13 OR period_type <> 'teaching'))\n      OR (coverage_status = 'unsupported' AND teaching_week IS NOT NULL)\n      OR period_type = ''\n    )) AS calendar_integrity_violations,\n  (SELECT COUNT(*) FROM venues\n    WHERE dataset_id = ${id} AND (\n      venue_id = '' OR title = '' OR venue_type NOT IN\n        ('lecture_theatre','seminar_room','tutorial_room')\n      OR source_type_names = '' OR review_status = ''\n      OR typeof(lat) NOT IN ('real','integer') OR lat NOT BETWEEN -90 AND 90\n      OR typeof(lng) NOT IN ('real','integer') OR lng NOT BETWEEN -180 AND 180\n    )) AS venue_integrity_violations,\n  (SELECT COUNT(*) FROM venue_aliases AS a\n    LEFT JOIN venues AS v ON v.dataset_id = a.dataset_id AND v.venue_id = a.venue_id\n    WHERE a.dataset_id = ${id} AND (a.timetable_code = '' OR a.match_method = '' OR v.venue_id IS NULL)\n  ) AS alias_integrity_violations,\n  (SELECT COUNT(*) FROM class_meetings AS c\n    WHERE c.dataset_id = ${id} AND (\n      c.course_code = '' OR c.class_index = '' OR c.class_type = '' OR c.class_group = ''\n      OR c.day NOT IN ('MON','TUE','WED','THU','FRI','SAT')\n      OR typeof(c.start_minute) <> 'integer' OR c.start_minute NOT BETWEEN 0 AND 1439\n      OR typeof(c.end_minute) <> 'integer' OR c.end_minute NOT BETWEEN 1 AND 1440\n      OR c.start_minute >= c.end_minute OR typeof(c.week_mask) <> 'integer'\n      OR c.week_mask NOT BETWEEN 1 AND 8191 OR c.timetable_code = ''\n      OR c.fingerprint <> c.course_code || '|' || c.class_index || '|' ||\n        c.class_type || '|' || c.class_group || '|' || c.day || '|' ||\n        CAST(c.start_minute AS TEXT) || '|' || CAST(c.end_minute AS TEXT) || '|' ||\n        c.timetable_code || '|' || CAST(c.week_mask AS TEXT)\n    )) AS class_integrity_violations,\n  (SELECT COUNT(*) FROM occupancy_blocks AS b\n    LEFT JOIN venues AS v ON v.dataset_id = b.dataset_id AND v.venue_id = b.venue_id\n    WHERE b.dataset_id = ${id} AND (\n      v.venue_id IS NULL OR b.day NOT IN ('MON','TUE','WED','THU','FRI','SAT')\n      OR typeof(b.start_minute) <> 'integer' OR b.start_minute NOT BETWEEN 0 AND 1439\n      OR typeof(b.end_minute) <> 'integer' OR b.end_minute NOT BETWEEN 1 AND 1440\n      OR b.start_minute >= b.end_minute OR typeof(b.week_mask) <> 'integer'\n      OR b.week_mask NOT BETWEEN 1 AND 8191\n      OR b.fingerprint <> b.venue_id || '|' || b.day || '|' ||\n        CAST(b.start_minute AS TEXT) || '|' || CAST(b.end_minute AS TEXT) || '|' ||\n        CAST(b.week_mask AS TEXT)\n    )) AS occupancy_integrity_violations,\n  (SELECT COUNT(*) FROM occupancy_sources AS s\n    LEFT JOIN occupancy_blocks AS b\n      ON b.dataset_id = s.dataset_id AND b.fingerprint = s.occupancy_fingerprint\n    LEFT JOIN class_meetings AS c\n      ON c.dataset_id = s.dataset_id AND c.fingerprint = s.class_fingerprint\n    LEFT JOIN venue_aliases AS a\n      ON a.dataset_id = c.dataset_id AND a.timetable_code = c.timetable_code\n    WHERE s.dataset_id = ${id} AND (\n      b.fingerprint IS NULL OR c.fingerprint IS NULL OR a.venue_id IS NULL\n      OR a.venue_id <> b.venue_id OR c.day <> b.day\n      OR c.start_minute <> b.start_minute OR c.end_minute <> b.end_minute\n      OR c.week_mask <> b.week_mask\n      OR c.fingerprint <> c.course_code || '|' || c.class_index || '|' ||\n        c.class_type || '|' || c.class_group || '|' || c.day || '|' ||\n        CAST(c.start_minute AS TEXT) || '|' || CAST(c.end_minute AS TEXT) || '|' ||\n        c.timetable_code || '|' || CAST(c.week_mask AS TEXT)\n      OR b.fingerprint <> b.venue_id || '|' || b.day || '|' ||\n        CAST(b.start_minute AS TEXT) || '|' || CAST(b.end_minute AS TEXT) || '|' ||\n        CAST(b.week_mask AS TEXT)\n    )) AS source_integrity_violations,\n  (SELECT COUNT(*) FROM occupancy_blocks AS b\n    WHERE b.dataset_id = ${id} AND NOT EXISTS (\n      SELECT 1 FROM occupancy_sources AS s\n      WHERE s.dataset_id = b.dataset_id AND s.occupancy_fingerprint = b.fingerprint\n    )) AS sourceless_blocks;\n`;
-}
-
-function buildActivationGuard(id, sha, counts) {
-  const countChecks = TABLES.map(
-    (table) =>
-      `(SELECT COUNT(*) FROM ${table.table} WHERE dataset_id = ${id}) = ${counts[table.key]}`,
-  );
-  return `(SELECT COUNT(*) FROM dataset_versions
-    WHERE dataset_id = ${id} AND state = 'candidate'
-      AND content_sha256 = ${sha}) = 1
-  AND ${countChecks.join("\n  AND ")}
-  AND NOT EXISTS (SELECT 1 FROM pragma_foreign_key_check)
-  AND NOT EXISTS (
-    SELECT 1 FROM calendar_days
+// Rows of a dataset that break an integrity rule. 900-validate.sql counts them
+// and 999-activate.sql requires that none exist, so both gates share the rules.
+function integrityChecks(id) {
+  const classFingerprint = `c.course_code || '|' || c.class_index || '|' ||
+        c.class_type || '|' || c.class_group || '|' || c.day || '|' ||
+        CAST(c.start_minute AS TEXT) || '|' || CAST(c.end_minute AS TEXT) || '|' ||
+        c.timetable_code || '|' || CAST(c.week_mask AS TEXT)`;
+  const blockFingerprint = `b.venue_id || '|' || b.day || '|' ||
+        CAST(b.start_minute AS TEXT) || '|' || CAST(b.end_minute AS TEXT) || '|' ||
+        CAST(b.week_mask AS TEXT)`;
+  return [
+    [
+      "calendar_integrity_violations",
+      `FROM calendar_days
     WHERE dataset_id = ${id} AND (
       weekday NOT IN ('MON','TUE','WED','THU','FRI','SAT','SUN')
       OR weekday <> CASE strftime('%w', date)
@@ -518,27 +514,28 @@ function buildActivationGuard(id, sha, counts) {
         (typeof(teaching_week) <> 'integer' OR teaching_week NOT BETWEEN 1 AND 13 OR period_type <> 'teaching'))
       OR (coverage_status = 'unsupported' AND teaching_week IS NOT NULL)
       OR period_type = ''
-    )
-  )
-  AND NOT EXISTS (
-    SELECT 1 FROM venues
+    )`,
+    ],
+    [
+      "venue_integrity_violations",
+      `FROM venues
     WHERE dataset_id = ${id} AND (
       venue_id = '' OR title = '' OR venue_type NOT IN
         ('lecture_theatre','seminar_room','tutorial_room')
       OR source_type_names = '' OR review_status = ''
       OR typeof(lat) NOT IN ('real','integer') OR lat NOT BETWEEN -90 AND 90
       OR typeof(lng) NOT IN ('real','integer') OR lng NOT BETWEEN -180 AND 180
-    )
-  )
-  AND NOT EXISTS (
-    SELECT 1 FROM venue_aliases AS a
-    LEFT JOIN venues AS v
-      ON v.dataset_id = a.dataset_id AND v.venue_id = a.venue_id
-    WHERE a.dataset_id = ${id}
-      AND (a.timetable_code = '' OR a.match_method = '' OR v.venue_id IS NULL)
-  )
-  AND NOT EXISTS (
-    SELECT 1 FROM class_meetings AS c
+    )`,
+    ],
+    [
+      "alias_integrity_violations",
+      `FROM venue_aliases AS a
+    LEFT JOIN venues AS v ON v.dataset_id = a.dataset_id AND v.venue_id = a.venue_id
+    WHERE a.dataset_id = ${id} AND (a.timetable_code = '' OR a.match_method = '' OR v.venue_id IS NULL)`,
+    ],
+    [
+      "class_integrity_violations",
+      `FROM class_meetings AS c
     WHERE c.dataset_id = ${id} AND (
       c.course_code = '' OR c.class_index = '' OR c.class_type = '' OR c.class_group = ''
       OR c.day NOT IN ('MON','TUE','WED','THU','FRI','SAT')
@@ -546,29 +543,25 @@ function buildActivationGuard(id, sha, counts) {
       OR typeof(c.end_minute) <> 'integer' OR c.end_minute NOT BETWEEN 1 AND 1440
       OR c.start_minute >= c.end_minute OR typeof(c.week_mask) <> 'integer'
       OR c.week_mask NOT BETWEEN 1 AND 8191 OR c.timetable_code = ''
-      OR c.fingerprint <> c.course_code || '|' || c.class_index || '|' ||
-        c.class_type || '|' || c.class_group || '|' || c.day || '|' ||
-        CAST(c.start_minute AS TEXT) || '|' || CAST(c.end_minute AS TEXT) || '|' ||
-        c.timetable_code || '|' || CAST(c.week_mask AS TEXT)
-    )
-  )
-  AND NOT EXISTS (
-    SELECT 1 FROM occupancy_blocks AS b
-    LEFT JOIN venues AS v
-      ON v.dataset_id = b.dataset_id AND v.venue_id = b.venue_id
+      OR c.fingerprint <> ${classFingerprint}
+    )`,
+    ],
+    [
+      "occupancy_integrity_violations",
+      `FROM occupancy_blocks AS b
+    LEFT JOIN venues AS v ON v.dataset_id = b.dataset_id AND v.venue_id = b.venue_id
     WHERE b.dataset_id = ${id} AND (
       v.venue_id IS NULL OR b.day NOT IN ('MON','TUE','WED','THU','FRI','SAT')
       OR typeof(b.start_minute) <> 'integer' OR b.start_minute NOT BETWEEN 0 AND 1439
       OR typeof(b.end_minute) <> 'integer' OR b.end_minute NOT BETWEEN 1 AND 1440
       OR b.start_minute >= b.end_minute OR typeof(b.week_mask) <> 'integer'
       OR b.week_mask NOT BETWEEN 1 AND 8191
-      OR b.fingerprint <> b.venue_id || '|' || b.day || '|' ||
-        CAST(b.start_minute AS TEXT) || '|' || CAST(b.end_minute AS TEXT) || '|' ||
-        CAST(b.week_mask AS TEXT)
-    )
-  )
-  AND NOT EXISTS (
-    SELECT 1 FROM occupancy_sources AS s
+      OR b.fingerprint <> ${blockFingerprint}
+    )`,
+    ],
+    [
+      "source_integrity_violations",
+      `FROM occupancy_sources AS s
     LEFT JOIN occupancy_blocks AS b
       ON b.dataset_id = s.dataset_id AND b.fingerprint = s.occupancy_fingerprint
     LEFT JOIN class_meetings AS c
@@ -580,23 +573,55 @@ function buildActivationGuard(id, sha, counts) {
       OR a.venue_id <> b.venue_id OR c.day <> b.day
       OR c.start_minute <> b.start_minute OR c.end_minute <> b.end_minute
       OR c.week_mask <> b.week_mask
-      OR c.fingerprint <> c.course_code || '|' || c.class_index || '|' ||
-        c.class_type || '|' || c.class_group || '|' || c.day || '|' ||
-        CAST(c.start_minute AS TEXT) || '|' || CAST(c.end_minute AS TEXT) || '|' ||
-        c.timetable_code || '|' || CAST(c.week_mask AS TEXT)
-      OR b.fingerprint <> b.venue_id || '|' || b.day || '|' ||
-        CAST(b.start_minute AS TEXT) || '|' || CAST(b.end_minute AS TEXT) || '|' ||
-        CAST(b.week_mask AS TEXT)
-    )
-  )
-  AND NOT EXISTS (
-    SELECT 1 FROM occupancy_blocks AS b
+      OR c.fingerprint <> ${classFingerprint}
+      OR b.fingerprint <> ${blockFingerprint}
+    )`,
+    ],
+    [
+      "sourceless_blocks",
+      `FROM occupancy_blocks AS b
     WHERE b.dataset_id = ${id} AND NOT EXISTS (
       SELECT 1 FROM occupancy_sources AS s
-      WHERE s.dataset_id = b.dataset_id
-        AND s.occupancy_fingerprint = b.fingerprint
-    )
-  )`;
+      WHERE s.dataset_id = b.dataset_id AND s.occupancy_fingerprint = b.fingerprint
+    )`,
+    ],
+  ];
+}
+
+function buildValidationSql(datasetId, hash, counts) {
+  const id = sqlString(datasetId);
+  const sha = sqlString(hash);
+  const columns = [
+    `(SELECT COUNT(*) FROM dataset_versions WHERE dataset_id = ${id}) AS dataset_row_count`,
+    `(SELECT COUNT(*) FROM dataset_versions
+    WHERE dataset_id = ${id} AND state = 'candidate'
+      AND content_sha256 = ${sha}) AS candidate_match_count`,
+    ...TABLES.flatMap((table) => [
+      `${counts[table.key]} AS expected_${table.key}`,
+      `(SELECT COUNT(*) FROM ${table.table} WHERE dataset_id = ${id}) AS ${table.key}_count`,
+    ]),
+    "(SELECT COUNT(*) FROM pragma_foreign_key_check) AS foreign_key_violations",
+    ...integrityChecks(id).map(
+      ([name, rows]) => `(SELECT COUNT(*) ${rows}) AS ${name}`,
+    ),
+  ];
+  return `-- Read-only publication gate. A single result row is parsed by publish-dataset.mjs.\nSELECT\n  ${columns.join(",\n  ")};\n`;
+}
+
+function buildActivationGuard(id, sha, counts) {
+  return [
+    `(SELECT COUNT(*) FROM dataset_versions
+    WHERE dataset_id = ${id} AND state = 'candidate'
+      AND content_sha256 = ${sha}) = 1`,
+    ...TABLES.map(
+      (table) =>
+        `(SELECT COUNT(*) FROM ${table.table} WHERE dataset_id = ${id}) = ${counts[table.key]}`,
+    ),
+    "NOT EXISTS (SELECT 1 FROM pragma_foreign_key_check)",
+    ...integrityChecks(id).map(
+      ([, rows]) => `NOT EXISTS (\n    SELECT 1 ${rows}\n  )`,
+    ),
+  ].join("\n  AND ");
 }
 
 function buildActivationSql(datasetId, hash, counts) {

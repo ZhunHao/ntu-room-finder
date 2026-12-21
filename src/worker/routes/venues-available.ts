@@ -4,8 +4,11 @@ import { z } from "zod";
 import type { VenueType } from "../../contracts/api";
 import type { Bindings } from "../env";
 import { ApiError } from "../errors";
-import { cacheAvailability } from "../availability-cache";
-import { listAvailableVenues } from "../repositories/venues";
+import { cacheAvailabilitySchedule } from "../availability-cache";
+import {
+  findAvailableVenues,
+  loadAvailabilitySchedule,
+} from "../repositories/venues";
 import { loadStatus, parseStrictDate } from "./status";
 
 const timeSchema = z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/);
@@ -23,20 +26,24 @@ const venueTypeSchema = z.enum([
 const MAX_BUILDING_FILTERS = 20;
 const MAX_VENUE_TYPE_FILTERS = 3;
 
+// Building a formatter costs about 17 times as much as using one, and
+// formatting has no state, so every request shares this one.
+const singaporeClock = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Singapore",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
 export function resolveSingaporeNow(now: Date): {
   date: string;
   start: string;
   startMinute: number;
 } {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Singapore",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(now);
+  const parts = singaporeClock.formatToParts(now);
   const value = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value;
   const year = value("year");
@@ -203,42 +210,33 @@ availableRoute.get("/", async (context) => {
   }
 
   const teachingWeek = calendarDay.teachingWeek;
-  return cacheAvailability(
+  const { schedule, cache } = await cacheAvailabilitySchedule(
     context.req.url,
-    {
-      meta,
-      calendarDay,
-      date,
-      start,
-      duration,
-      buildings,
-      venueTypes: parsedTypes.data,
-    },
+    { meta, weekday: calendarDay.weekday, teachingWeek },
     context.executionCtx,
-    async () => {
-      const venues = await listAvailableVenues(
+    () =>
+      loadAvailabilitySchedule(
         context.env.DB,
         meta.datasetId,
         calendarDay.weekday,
         teachingWeek,
-        startMinute,
-        startMinute + duration,
-        {
-          buildings,
-          venueTypes: parsedTypes.data as VenueType[],
-        },
-      );
-
-      return context.json({
-        meta,
-        date,
-        start,
-        duration,
-        coverageStatus: "supported" as const,
-        venues,
-      });
-    },
+      ),
   );
+  const venues = findAvailableVenues(
+    schedule,
+    startMinute,
+    startMinute + duration,
+    { buildings, venueTypes: parsedTypes.data as VenueType[] },
+  );
+  context.header("X-Availability-Cache", cache);
+  return context.json({
+    meta,
+    date,
+    start,
+    duration,
+    coverageStatus: "supported" as const,
+    venues,
+  });
 });
 
 export default availableRoute;

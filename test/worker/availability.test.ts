@@ -6,7 +6,10 @@ import {
 } from "cloudflare:test";
 import app from "../../src/worker/app";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { listAvailableVenues } from "../../src/worker/repositories/venues";
+import {
+  findAvailableVenues,
+  loadAvailabilitySchedule,
+} from "../../src/worker/repositories/venues";
 import { resolveSingaporeNow } from "../../src/worker/routes/venues-available";
 
 const datasetIds = new Set<string>();
@@ -63,18 +66,19 @@ async function seedVenue(
   datasetId: string,
   venueId = "poi_1",
   title = "Tutorial Room 1",
-  buildingName = "North Spine",
+  buildingName: string | null = "North Spine",
   venueType:
     "tutorial_room" | "seminar_room" | "lecture_theatre" = "tutorial_room",
   timetableCode = "TR+1",
+  floorName: string | null = "1",
 ) {
   await env.DB.prepare(
     `INSERT INTO venues (
       dataset_id, venue_id, title, building_name, floor_name, lat, lng,
       venue_type, source_type_names, review_status
-    ) VALUES (?, ?, ?, ?, '1', 1.34, 103.68, ?, '[]', 'reviewed')`,
+    ) VALUES (?, ?, ?, ?, ?, 1.34, 103.68, ?, '[]', 'reviewed')`,
   )
-    .bind(datasetId, venueId, title, buildingName, venueType)
+    .bind(datasetId, venueId, title, buildingName, floorName, venueType)
     .run();
   await env.DB.prepare(
     `INSERT INTO venue_aliases (
@@ -431,6 +435,63 @@ describe("GET /api/venues/available", () => {
     ]);
   });
 
+  it("orders ties as the browser does: by UTF-16 code units, unknown building last", async () => {
+    const datasetId = "availability-text-order";
+    await seedDataset(datasetId);
+    await seedCalendarDay(datasetId, "2026-09-08", "supported");
+    await seedVenue(
+      datasetId,
+      "lee",
+      "Lee Kong Chian LT",
+      "South Spine",
+      "lecture_theatre",
+      "LKC",
+    );
+    await seedVenue(
+      datasetId,
+      "lt22",
+      "LT22",
+      "South Spine",
+      "lecture_theatre",
+      "LT22",
+    );
+    await seedVenue(datasetId, "annex", "Annex", null, "lecture_theatre", "AX");
+
+    const response = await SELF.fetch(
+      "http://local.test/api/venues/available?date=2026-09-08&start=12:20",
+    );
+    const body = await response.json<{ venues: Array<{ venueId: string }> }>();
+    // "T" (U+0054) sorts before "e" (U+0065).
+    expect(body.venues.map((venue) => venue.venueId)).toEqual([
+      "lt22",
+      "lee",
+      "annex",
+    ]);
+  });
+
+  it("reports a blank building or floor name as unknown", async () => {
+    const datasetId = "availability-blank-names";
+    await seedDataset(datasetId);
+    await seedCalendarDay(datasetId, "2026-09-08", "supported");
+    await seedVenue(
+      datasetId,
+      "blank",
+      "LT2A",
+      "",
+      "lecture_theatre",
+      "LT2A",
+      "",
+    );
+
+    const response = await SELF.fetch(
+      "http://local.test/api/venues/available?date=2026-09-08&start=12:20",
+    );
+    const body = await response.json<{ venues: unknown[] }>();
+    expect(body.venues).toMatchObject([
+      { venueId: "blank", buildingName: null, floorName: null },
+    ]);
+  });
+
   it("filters by repeated buildings and venue types", async () => {
     const datasetId = "availability-filters";
     await seedDataset(datasetId);
@@ -552,28 +613,28 @@ describe("GET /api/venues/available", () => {
   });
 });
 
-// Run the repository's actual SQL against D1 and retain its read accounting.
+// Load the repository's actual schedule from D1 and retain its read accounting.
 async function measureAvailability(datasetId: string) {
-  let sql = "";
+  let rowsRead = 0;
   const database = {
-    prepare(query: string) {
-      sql = query;
-      return env.DB.prepare(query);
+    prepare: (query: string) => env.DB.prepare(query),
+    async batch(statements: D1PreparedStatement[]) {
+      const results = await env.DB.batch(statements);
+      for (const result of results) rowsRead += result.meta.rows_read;
+      return results;
     },
-  } as D1Database;
-  const venues = await listAvailableVenues(
+  } as unknown as D1Database;
+  const schedule = await loadAvailabilitySchedule(
     database,
     datasetId,
     "TUE",
     2,
-    740,
-    770,
-    { buildings: [], venueTypes: [] },
   );
-  const result = await env.DB.prepare(sql)
-    .bind(datasetId, "TUE", 740, 770, 2)
-    .all();
-  return { venues, rowsRead: result.meta.rows_read };
+  const venues = findAvailableVenues(schedule, 740, 770, {
+    buildings: [],
+    venueTypes: [],
+  });
+  return { venues, rowsRead };
 }
 
 it("does not scan valid occupancy on other weekdays during availability searches", async () => {
@@ -646,7 +707,7 @@ describe("availability response cache", () => {
     expect(second.response.status).toBe(200);
     expect(await second.response.json()).toEqual(await first.response.json());
     expect(first.queries).toHaveLength(3);
-    expect(second.queries).toHaveLength(2);
+    expect(second.queries).toHaveLength(1);
     expect(
       second.queries.every((sql) => !sql.includes("occupancy_blocks")),
     ).toBe(true);
@@ -656,20 +717,33 @@ describe("availability response cache", () => {
 
   it.each([
     "?date=2026-09-08&start=12:30",
+    "?date=2026-09-08&start=13:00",
     "?date=2026-09-08&start=12:20&duration=40",
+    "?date=2026-09-08&start=12:20&duration=90",
     "?date=2026-09-08&start=12:20&building=Elsewhere",
     "?date=2026-09-08&start=12:20&type=seminar_room",
     "?date=2026-09-15&start=12:20",
-  ])("keeps different search parameters separate: %s", async (search) => {
-    const id = `availability-cache-key-${encodeURIComponent(search)}`;
-    await seedCacheDataset(id);
-    await seedCalendarDay(id, "2026-09-15", "supported");
-    await cachedAvailabilityRequest(cacheSearch);
-    const result = await cachedAvailabilityRequest(search);
-    expect(result.response.status).toBe(200);
-    expect(result.queries).toHaveLength(3);
-    expect(result.response.headers.get("X-Availability-Cache")).toBe("MISS");
-  });
+  ])(
+    "answers a different search on the same teaching day from the cached schedule: %s",
+    async (search) => {
+      const id = `availability-cache-key-${encodeURIComponent(search)}`;
+      await seedCacheDataset(id);
+      await seedCalendarDay(id, "2026-09-15", "supported");
+      const cache = await caches.open("availability-v1");
+      const put = vi.spyOn(cache, "put");
+      vi.spyOn(caches, "open").mockResolvedValue(cache);
+      const fresh = await cachedAvailabilityRequest(search);
+      expect(fresh.response.headers.get("X-Availability-Cache")).toBe("MISS");
+      await cache.delete(put.mock.calls[0]![0]);
+      await cachedAvailabilityRequest(cacheSearch);
+      const result = await cachedAvailabilityRequest(search);
+      expect(result.response.status).toBe(200);
+      expect(result.queries).toHaveLength(1);
+      expect(result.response.headers.get("X-Availability-Cache")).toBe("HIT");
+      expect(await result.response.json()).toEqual(await fresh.response.json());
+      vi.restoreAllMocks();
+    },
+  );
 
   it("uses the newly activated dataset immediately", async () => {
     await seedCacheDataset("availability-cache-old");
@@ -705,18 +779,26 @@ describe("availability response cache", () => {
     expect(missing.response.status).toBe(503);
   });
 
-  it("resolves Now to a fresh minute before cache lookup", async () => {
+  it("resolves Now to a fresh minute and reuses the day's schedule", async () => {
     await seedCacheDataset("availability-cache-now");
+    await seedBlock("availability-cache-now", "poi_1", "soon", 750, 760);
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-09-08T04:20:00Z"));
-    await cachedAvailabilityRequest("");
-    const same = await cachedAvailabilityRequest("");
-    expect(same.queries).toHaveLength(2);
-    vi.setSystemTime(new Date("2026-09-08T04:21:00Z"));
+    const first = await cachedAvailabilityRequest("");
+    expect(first.queries).toHaveLength(3);
+    await expect(first.response.json()).resolves.toMatchObject({
+      start: "12:20",
+      venues: [],
+    });
+    vi.setSystemTime(new Date("2026-09-08T04:41:00Z"));
     const next = await cachedAvailabilityRequest("");
-    expect(next.queries).toHaveLength(3);
+    expect(next.queries).toHaveLength(1);
+    expect(next.response.headers.get("X-Availability-Cache")).toBe("HIT");
     await expect(next.response.json()).resolves.toMatchObject({
-      start: "12:21",
+      start: "12:41",
+      venues: [
+        { venueId: "poi_1", nextBookingMinute: 800, remainingMinutes: 39 },
+      ],
     });
   });
 });
@@ -771,7 +853,7 @@ it("caches successful empty results but never query errors", async () => {
   expect(first.response.status).toBe(200);
   expect(first.queries).toHaveLength(3);
   const second = await cachedAvailabilityRequest(cacheSearch);
-  expect(second.queries).toHaveLength(2);
+  expect(second.queries).toHaveLength(1);
   await expect(second.response.json()).resolves.toMatchObject({ venues: [] });
 });
 

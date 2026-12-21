@@ -2,23 +2,13 @@ import { Hono } from "hono";
 import { z } from "zod";
 
 import type { ApiMeta } from "../../contracts/api";
+import { isCalendarDate } from "../../contracts/dates";
 import type { Bindings } from "../env";
 import { ApiError } from "../errors";
-import { getCalendarDay, type CalendarDay } from "../repositories/calendar";
-import { getActiveDataset } from "../repositories/datasets";
+import { parseCalendarDay, type CalendarDay } from "../repositories/calendar";
+import { getActiveDatasetWithCalendarRow } from "../repositories/datasets";
 
-const strictDateSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((value) => {
-    const [year, month, day] = value.split("-").map(Number);
-    const parsed = new Date(Date.UTC(year!, month! - 1, day));
-    return (
-      parsed.getUTCFullYear() === year &&
-      parsed.getUTCMonth() + 1 === month &&
-      parsed.getUTCDate() === day
-    );
-  });
+const strictDateSchema = z.string().refine(isCalendarDate);
 
 const routeDatasetSchema = z.object({
   datasetId: z.string().min(1),
@@ -56,9 +46,9 @@ export async function loadStatus(
   db: D1Database,
   date: string,
 ): Promise<{ meta: ApiMeta; calendarDay: CalendarDay }> {
-  let rawDataset;
+  let status;
   try {
-    rawDataset = await getActiveDataset(db);
+    status = await getActiveDatasetWithCalendarRow(db, date);
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (error instanceof z.ZodError) {
@@ -71,7 +61,7 @@ export async function loadStatus(
     throw error;
   }
 
-  const parsedDataset = routeDatasetSchema.safeParse(rawDataset);
+  const parsedDataset = routeDatasetSchema.safeParse(status.dataset);
   if (!parsedDataset.success) {
     throw new ApiError(
       503,
@@ -90,7 +80,8 @@ export async function loadStatus(
 
   let calendarDay;
   try {
-    calendarDay = await getCalendarDay(db, dataset.datasetId, date);
+    calendarDay =
+      status.calendarRow === null ? null : parseCalendarDay(status.calendarRow);
   } catch (error) {
     if (
       error instanceof z.ZodError &&
