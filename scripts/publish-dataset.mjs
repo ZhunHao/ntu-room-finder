@@ -34,7 +34,7 @@ export function parsePublishArgs(argv) {
   const values = new Map();
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
-    if (arg === "--local" || arg === "--remote") {
+    if (arg === "--local" || arg === "--remote" || arg === "--no-activate") {
       if (values.has(arg)) throw new Error(`Duplicate argument: ${arg}`);
       values.set(arg, true);
       continue;
@@ -65,6 +65,7 @@ export function parsePublishArgs(argv) {
     remote,
     mode: local ? "--local" : "--remote",
     persistTo: values.get("--persist-to"),
+    activate: !values.has("--no-activate"),
   };
 }
 
@@ -372,6 +373,12 @@ export async function publishDataset(options, dependencies = {}) {
       await validate();
     }
     ownsCandidate = false;
+    if (options.activate === false) {
+      process.stdout.write(
+        `Candidate dataset staged without activation: ${rendered.datasetId}\n`,
+      );
+      return { ...rendered, noOp: false, staged: true };
+    }
     await wrangler(
       ["--file", resolve(rendered.outputDirectory, "999-activate.sql")],
       "activating candidate",
