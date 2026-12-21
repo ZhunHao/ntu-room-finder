@@ -1,0 +1,211 @@
+name: Semester autopilot
+
+# Every day: ask NTU which semester is live and compare it with the active D1 dataset.
+# scripts/decide-ingestion.mjs turns that into one of: stage the next semester, activate it,
+# refresh the live semester (Mondays in term), or do nothing.
+
+on:
+  schedule:
+    - cron: "17 18 * * *" # 02:17 Singapore time
+  workflow_dispatch:
+    inputs:
+      force_full:
+        description: Crawl even when nothing is due (activates unless it is a future semester)
+        required: true
+        default: false
+        type: boolean
+      candidate_only:
+        description: Crawl and import the dataset without activating it
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: timetable-ingestion
+  cancel-in-progress: false
+
+env:
+  DATABASE: ntu-room-finder
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "24"
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      run_full: ${{ steps.decide.outputs.run_full }}
+      activate: ${{ steps.decide.outputs.activate }}
+      reason: ${{ steps.decide.outputs.reason }}
+      acadsem: ${{ steps.decide.outputs.acadsem }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: ingestion/pyproject.toml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install poppler for the calendar grid reader
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - run: pip install -e ingestion
+      - run: npm ci
+
+      - name: Discover the live semester and its calendar
+        run: ntu-room-ingest discover --output artifacts/discovery.json
+
+      - name: Read the active dataset from D1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          sql=$(node --input-type=module -e 'import { STATE_SQL } from "./scripts/decide-ingestion.mjs"; process.stdout.write(STATE_SQL)')
+          npx wrangler d1 execute "$DATABASE" --remote --json --command "$sql" > artifacts/state.json
+
+      - name: Decide
+        id: decide
+        env:
+          FORCE_FULL: ${{ inputs.force_full || 'false' }}
+          CANDIDATE_ONLY: ${{ inputs.candidate_only || 'false' }}
+        run: node scripts/decide-ingestion.mjs --discovery artifacts/discovery.json --state artifacts/state.json
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Discovery"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Live semester at NTU | \`$(jq -r '.acadsem // "not reached"' artifacts/discovery.json 2>/dev/null || echo 'not reached')\` |"
+            echo "| First teaching day | $(jq -r '.first_teaching_day // "not reached"' artifacts/discovery.json 2>/dev/null || echo 'not reached') |"
+            echo "| Active in D1 | \`$(jq -r '.[0].results[0].active_acadsem // "none"' artifacts/state.json 2>/dev/null || echo 'not reached')\` |"
+            echo "| Decision | **${{ steps.decide.outputs.reason || 'not reached' }}** (crawl: ${{ steps.decide.outputs.run_full || '-' }}, activate: ${{ steps.decide.outputs.activate || '-' }}) |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: discovery-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+  ingest:
+    needs: discover
+    if: needs.discover.outputs.run_full == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: ingestion/pyproject.toml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install poppler for the calendar grid reader
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - run: pip install -e ingestion
+      - run: npm ci
+
+      # "Re-run failed jobs" keeps the run ID, so a retry resumes from pages already fetched.
+      - name: Restore crawl checkpoint
+        uses: actions/cache/restore@v6
+        with:
+          path: artifacts/current/
+          key: crawl-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: crawl-${{ github.run_id }}-
+
+      - name: Crawl every programme and build the dataset bundle
+        run: ntu-room-ingest build --output artifacts/current
+
+      - name: Save crawl checkpoint
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: artifacts/current/
+          key: crawl-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Check the bundle is the semester discovery found
+        env:
+          EXPECTED: ${{ needs.discover.outputs.acadsem }}
+        run: |
+          actual=$(jq -r .acadsem artifacts/current/manifest.json)
+          if [ "$actual" != "$EXPECTED" ]; then
+            echo "::error::Crawled $actual but discovery found $EXPECTED; NTU changed semesters mid-run."
+            exit 1
+          fi
+
+      - name: Validate bundle
+        run: ntu-room-ingest validate artifacts/current
+
+      - name: Suggest aliases for unmatched venue codes
+        if: always()
+        run: ntu-room-ingest suggest-aliases artifacts/current || true
+
+      - name: Publish to D1
+        id: publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ACTIVATE: ${{ needs.discover.outputs.activate }}
+        run: |
+          set -o pipefail
+          flags=()
+          if [ "$ACTIVATE" != "true" ]; then flags+=(--no-activate); fi
+          node scripts/publish-dataset.mjs --bundle artifacts/current --database "$DATABASE" --remote "${flags[@]}" | tee artifacts/publish.log
+
+      - name: Smoke-check production
+        if: steps.publish.outcome == 'success' && needs.discover.outputs.activate == 'true' && vars.ROOM_FINDER_URL != ''
+        env:
+          BASE_URL: ${{ vars.ROOM_FINDER_URL }}
+          EXPECTED: ${{ needs.discover.outputs.acadsem }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            body=$(curl -fsS "$BASE_URL/api/status" || true)
+            if echo "$body" | grep -qF "\"$EXPECTED\""; then
+              echo "Production serves $EXPECTED"; exit 0
+            fi
+            sleep 20  # the Worker caches availability briefly
+          done
+          echo "::error::$BASE_URL/api/status does not report $EXPECTED"; echo "$body"; exit 1
+
+      - name: Summary
+        if: always()
+        run: |
+          r=artifacts/current/report.json
+          val() { jq -r "$1 // \"not reached\" | if type == \"array\" then length else . end" "$r" 2>/dev/null || echo "not reached"; }
+          {
+            echo "## Ingestion: \`${{ needs.discover.outputs.acadsem }}\` (${{ needs.discover.outputs.reason }})"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Dataset | \`$(val .dataset_id)\` |"
+            echo "| Programmes crawled | $(val .programme_count) |"
+            echo "| Raw → unique classes | $(val .raw_rows) → $(val .unique_classes) |"
+            echo "| Occupancy blocks | $(val .occupancy_blocks) |"
+            echo "| Venue codes matched / unmatched | $(val .matched_codes) / $(val .unmatched_codes) |"
+            echo "| Warnings / structural errors | $(val .warnings) / $(val .structural_errors) |"
+            echo "| Publish | ${{ steps.publish.outcome }} — $(tail -1 artifacts/publish.log 2>/dev/null || echo 'not reached') |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ingestion-${{ github.run_id }}
+          path: |
+            artifacts/current/manifest.json
+            artifacts/current/report.json
+            artifacts/current/calendar_days.jsonl
+            artifacts/current/venue_alias_review.csv
+            artifacts/publish.log
+          if-no-files-found: warn
+          retention-days: 30

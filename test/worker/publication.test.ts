@@ -544,6 +544,20 @@ describe("publisher arguments", () => {
         "state",
       ]),
     ).toThrow(/persist.*remote/i);
+    expect(
+      parsePublishArgs(["--bundle", "a", "--database", "db", "--remote"])
+        .activate,
+    ).toBe(true);
+    expect(
+      parsePublishArgs([
+        "--bundle",
+        "a",
+        "--database",
+        "db",
+        "--remote",
+        "--no-activate",
+      ]).activate,
+    ).toBe(false);
   });
 
   it("rejects the local-dev sentinel before a remote command", async () => {
@@ -552,11 +566,13 @@ describe("publisher arguments", () => {
     await writeFile(
       join(root, "wrangler.jsonc"),
       JSON.stringify({
-        d1_databases: [{
-          binding: "DB",
-          database_name: "ntu-room-finder",
-          database_id: "local-dev",
-        }],
+        d1_databases: [
+          {
+            binding: "DB",
+            database_name: "ntu-room-finder",
+            database_id: "local-dev",
+          },
+        ],
       }),
     );
     let commands = 0;
@@ -573,7 +589,9 @@ describe("publisher arguments", () => {
           projectDirectory: root,
           execFile: async () => {
             commands += 1;
-            throw new Error("Remote commands must not run for a local sentinel");
+            throw new Error(
+              "Remote commands must not run for a local sentinel",
+            );
           },
         },
       ),
@@ -718,6 +736,155 @@ describe("publication orchestration", () => {
       ]),
     );
     expect(validationCall).not.toContain("--file");
+  });
+
+  it("stages a validated candidate without activating it when asked", async () => {
+    const root = await tempRoot();
+    const datasetId = "AY_2026_27_S1_bbbbbbbbbbbbbbbb";
+    const hash = "b".repeat(64);
+    const counts = {
+      calendar_days: 0,
+      venues: 0,
+      venue_aliases: 0,
+      class_meetings: 0,
+      occupancy_blocks: 0,
+      occupancy_sources: 0,
+    };
+    const validationSql = "-- validation command marker\nSELECT 1;\n";
+    const validationCommandSql = "SELECT 1;\n";
+    const validationRow = {
+      dataset_row_count: 1,
+      candidate_match_count: 1,
+      ...Object.fromEntries(
+        Object.entries(counts).flatMap(([key, count]) => [
+          [`expected_${key}`, count],
+          [`${key}_count`, count],
+        ]),
+      ),
+      foreign_key_violations: 0,
+      calendar_integrity_violations: 0,
+      venue_integrity_violations: 0,
+      alias_integrity_violations: 0,
+      class_integrity_violations: 0,
+      occupancy_integrity_violations: 0,
+      source_integrity_violations: 0,
+      sourceless_blocks: 0,
+    };
+    const calls: string[][] = [];
+    await writeFile(
+      join(root, "wrangler.jsonc"),
+      JSON.stringify({
+        d1_databases: [
+          {
+            binding: "DB",
+            database_name: "test-db",
+            database_id: "real-remote-id",
+          },
+        ],
+      }),
+    );
+    await writeFile(join(root, "900-validate.sql"), validationSql);
+
+    const result = await publishDataset(
+      {
+        bundle: "unused",
+        database: "test-db",
+        local: false,
+        remote: true,
+        mode: "--remote",
+        activate: false,
+      },
+      {
+        projectDirectory: root,
+        keepRenderedOutput: true,
+        renderBundle: async () => ({
+          contentSha256: hash,
+          counts,
+          datasetId,
+          files: ["000-dataset.sql", "900-validate.sql", "999-activate.sql"],
+          outputDirectory: root,
+        }),
+        execFile: async (_command: string, args: string[]) => {
+          calls.push(args);
+          const fileIndex = args.indexOf("--file");
+          if (fileIndex !== -1) {
+            const filename = basename(args[fileIndex + 1]);
+            if (filename === "900-validate.sql") {
+              return {
+                stdout: JSON.stringify([
+                  {
+                    success: true,
+                    results: [
+                      {
+                        "Total queries executed": 1,
+                        "Rows read": 1,
+                        "Rows written": 0,
+                      },
+                    ],
+                  },
+                ]),
+                stderr: "",
+              };
+            }
+            return { stdout: "", stderr: "" };
+          }
+          const sql = args[args.indexOf("--command") + 1];
+          if (sql.startsWith("SELECT dataset_id")) {
+            return {
+              stdout: JSON.stringify([{ success: true, results: [] }]),
+              stderr: "",
+            };
+          }
+          if (sql === validationCommandSql) {
+            return {
+              stdout: JSON.stringify([
+                { success: true, results: [validationRow] },
+              ]),
+              stderr: "",
+            };
+          }
+          return {
+            stdout: JSON.stringify([
+              {
+                success: true,
+                results: [
+                  {
+                    active_dataset_id: datasetId,
+                    state: "active",
+                    content_sha256: hash,
+                  },
+                ],
+              },
+            ]),
+            stderr: "",
+          };
+        },
+      },
+    );
+
+    const validationCall = calls.find((args) =>
+      args.includes(validationCommandSql),
+    );
+    expect(validationCall).toEqual(
+      expect.arrayContaining([
+        "--remote",
+        "--json",
+        "--command",
+        validationCommandSql,
+      ]),
+    );
+    expect(validationCall).not.toContain("--file");
+    expect(result).toMatchObject({ datasetId, staged: true });
+    expect(
+      calls.some((args) =>
+        args.some((arg) => arg.endsWith("999-activate.sql")),
+      ),
+    ).toBe(false);
+    expect(
+      calls.some((args) =>
+        args.some((arg) => arg.includes("active_dataset_id")),
+      ),
+    ).toBe(false);
   });
 
   it("imports the highest numbered 899 data file", async () => {
